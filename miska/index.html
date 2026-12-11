@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Miska</title>
+<meta name="claude:search" content="Miska je osobní aplikace na plánování jídelníčku v češtině. Uživatel si vede knihovnu receptů s nutričními hodnotami, skládá týdenní plán jídel podle rozpočtu, diety, alergií a cíle kalorií a z plánu dostane nákupní seznam s cenami. Průvodce prvním nastavením se ptá na domácnost, dny vaření a rozpočet. Mobilní rozhraní se spodní lištou, rajčatově červená a bílá. Podobné meal planneru nebo kalorickým tabulkám.">
+<meta name="theme-color" content="#e8432f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly kitchen helper, quick to use one-handed
+   IDEA: a fridge-door weekly meal chart with tomato-red magnets
+   PICTURE: the week itself — day cards with calorie meters
+   COLOUR and TYPE: white / deep aubergine, tomato dominant, saffron accent; Outfit + Inter
+   LAYOUT: red top band, one column of cards, bottom tab bar like a native app */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16111a);--card:light-dark(#f6f2f0,#221b27);--ink:light-dark(#22141f,#f5eee9);--mute:light-dark(#6f6170,#b3a6b2);--line:light-dark(#e7dfdc,#382d3e);--tom:light-dark(#e8432f,#ff5d47);--tomd:light-dark(#b92e1d,#ff8a78);--sun:#f5b700;--ok:light-dark(#2f8f5b,#5fcf8f);--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{background:var(--tom);color:var(--on);padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px) 18px}
+.top .row{display:flex;align-items:center;gap:12px;max-width:760px;margin:auto}
+.top h1{font-size:30px;font-weight:800;flex:1}
+.top h1 svg{vertical-align:-5px;margin-right:6px}
+.sync{font-size:13px;opacity:.9;white-space:nowrap}
+main{max-width:760px;margin:auto;padding:16px max(4vw,14px)}
+.wk{display:flex;align-items:center;gap:8px;max-width:760px;margin:12px auto 0}
+.wk b{flex:1;text-align:center;font:600 17px Outfit,sans-serif}
+.ib{min-width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:inherit;font-size:20px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--tom);background:var(--tom);color:var(--on);font-weight:600}
+.btn.alt{background:transparent;color:var(--tomd)}
+.btn.ghost{border-color:var(--line);background:transparent;color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.sum div{background:var(--card);border-radius:14px;padding:10px}
+.sum b{display:block;font:700 22px Outfit,sans-serif;white-space:nowrap}
+.sum span{font-size:13px;color:var(--mute)}
+.day{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;border:2px solid transparent}
+.day.today{border-color:var(--tom)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dh h3{font-size:20px}.dh h3 small{font:500 14px Inter;color:var(--mute);margin-left:4px}
+.kc{font:700 18px Outfit;white-space:nowrap}.kc small{font:500 13px Inter;color:var(--mute)}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--ink);transition:width .4s}
+.bar i.ok{background:var(--ok)}.bar i.over{background:var(--tom)}
+.mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:13px;color:var(--mute)}
+.mac .bar{height:6px;margin:3px 0 0}
+.slot{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.slot>b{font-size:13px;color:var(--mute);font-weight:600}
+.it{display:flex;align-items:center;gap:6px;padding:4px 0}
+.it .nm{flex:1;text-align:left;background:none;border:0;padding:6px 0;font-weight:500}
+.it .nm small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.st{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.st button{width:36px;height:36px;border:0;background:none;font-size:18px}
+.st span{min-width:34px;text-align:center;font-size:14px;white-space:nowrap}
+.x{width:36px;height:36px;border:0;background:none;color:var(--mute);font-size:20px;border-radius:10px}
+.add{border:1px dashed var(--line);background:none;border-radius:10px;min-height:40px;width:100%;color:var(--mute);margin-top:4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tools input{flex:1 1 180px}
+input,select,textarea{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);width:100%}
+textarea{min-height:110px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:none}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-radius:16px;padding:12px;margin-bottom:8px}
+.dot{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font:800 18px Outfit;color:var(--on)}
+.c-s{background:var(--sun);color:#2a1d00}.c-o{background:var(--tom)}.c-v{background:#5b3a6e}.c-n{background:var(--ok)}
+.rc b{display:block}.rc small{color:var(--mute);font-size:13px}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.grp h3{font-size:17px;margin:16px 0 6px}
+.chk{display:flex;align-items:center;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:24px;height:24px;min-height:0;accent-color:var(--tom);flex:none}
+.chk span{flex:1}.chk em{font-style:normal;color:var(--mute);white-space:nowrap;font-size:14px}
+.chk.done span{text-decoration:line-through;color:var(--mute)}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{font-size:22px;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.f{display:block;font-size:13px;color:var(--mute);font-weight:500}
+label.f input,label.f select{margin-top:4px;color:var(--ink)}
+.note{font-size:13px;color:var(--mute)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600;min-height:60px}
+nav.tabs a.on{color:var(--tom)}
+#ov{position:fixed;inset:0;background:rgba(20,10,20,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+#ov[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px max(4vw,16px) calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:26px;margin:4px 0 8px}
+.shd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nut{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0;text-align:center}
+.nut div{background:var(--card);border-radius:12px;padding:8px 4px}.nut b{display:block;font:700 18px Outfit;white-space:nowrap}.nut span{font-size:12px;color:var(--mute)}
+.ing{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.ing em{font-style:normal;color:var(--mute);white-space:nowrap}
+ol.steps{padding-left:22px}ol.steps li{margin-bottom:6px}
+.er{display:grid;grid-template-columns:minmax(0,1fr) 84px 40px;gap:6px;margin-bottom:6px}
+.er .cust{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mute)}
+.er .cust input{min-height:38px;padding:4px 8px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;z-index:20;font-size:15px;max-width:92vw}
+#toast[hidden],.wk[hidden],.rc[hidden]{display:none}#toast button{background:none;border:0;color:var(--sun);font-weight:700;min-height:36px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:420px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.top h1{font-size:26px}}
+.wiz{position:fixed;inset:0;background:var(--bg);z-index:15;display:flex;flex-direction:column}
+.wiz[hidden]{display:none}
+.wtop{padding:calc(10px + env(safe-area-inset-top)) 12px 6px;max-width:640px;width:100%;margin:0 auto}
+.wh{display:flex;align-items:center;gap:8px}
+.prog{flex:1;height:8px;background:var(--line);border-radius:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--tom);border-radius:8px;transition:width .3s}
+.wbody{flex:1;overflow:auto;padding:8px max(4vw,16px) 20px;max-width:640px;width:100%;margin:0 auto}
+.wbody h2{font-size:28px;margin:8px 0 6px}
+.wbody>p{margin:0 0 14px;color:var(--mute)}
+.wfoot{display:flex;gap:8px;padding:10px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:0 auto;border-top:1px solid var(--line)}
+.wfoot .btn{flex:1}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{min-height:56px;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px;text-align:left;font-weight:600}
+.opt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.opt.on{border-color:var(--tom);background:color-mix(in srgb,var(--tom) 13%,var(--bg))}
+.days7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:10px}
+.days7 .opt{text-align:center;padding:10px 0;min-height:52px}
+.ctr{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.ctr b{font-size:17px}.ctr small{display:block;color:var(--mute);font-size:13px}
+.ctr .st button{width:44px;height:44px;font-size:22px}.ctr .st span{min-width:40px;font-size:18px;font-weight:700}
+input[type=range]{accent-color:var(--tom);padding:0;border:0;min-height:44px;background:none}
+.big{font:800 44px Outfit,sans-serif;text-align:center;margin:18px 0 4px}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:10px;background:var(--card);color:var(--mute);margin:2px 4px 2px 0}
+.tag.g{background:color-mix(in srgb,var(--ok) 18%,var(--bg));color:var(--ink)}
+.bud{background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.bud .dh b{font:700 18px Outfit,sans-serif}
+.day.off{padding:10px 14px;opacity:.85}
+.kcp{font:600 14px Inter;color:var(--mute);white-space:nowrap}
+.cook{font:600 24px/1.45 Outfit,sans-serif;min-height:38vh;margin:18px 0}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;text-align:left}
+.srow span{color:var(--mute);font-size:14px;text-align:right}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
+.prow input{min-height:38px;padding:4px 8px}
+.chk .pz{flex:none;width:36px;height:36px;border:0;background:none;border-radius:10px;font-size:17px}
+.chk .cz{font-size:13px;color:var(--mute);white-space:nowrap;min-width:52px;text-align:right}
+.ok-t{color:var(--ok)}.over-t{color:var(--tom)}
+.hero{text-align:center;padding:24px 0 8px}
+.tag.ak,.ak-t{background:var(--sun);color:#2a1d00;font-weight:700}.ak-t{padding:0 6px;border-radius:8px;font-size:12px}
+details.bud summary{cursor:pointer;min-height:32px}
+.er .cust{grid-template-columns:repeat(5,minmax(0,1fr))}
+.chk .cz{flex:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <h1><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><path d="M2 11h26a13 12 0 0 1-26 0z" fill="#fff"/><path d="M8 24h14" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="11" cy="7" r="4" fill="#f5b700"/><circle cx="19" cy="6" r="3" fill="#ffd2cb"/></svg>Miska</h1>
+    <span class="sync" id="sync">Načítám…</span>
+  </div>
+  <div class="wk" id="wkbar">
+    <button class="ib" data-act="wk" data-d="-1" aria-label="Předchozí týden">‹</button>
+    <b id="wklabel"></b>
+    <button class="ib" data-act="wk" data-d="1" aria-label="Další týden">›</button>
+  </div>
+</header>
+<main id="main"></main>
+<nav class="tabs" id="tabs">
+  <a href="#plan" data-t="plan"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plán</a>
+  <a href="#recepty" data-t="recepty"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11h16a8 7 0 0 1-16 0zM9 21h6M12 3v4M8 5l1 3M16 5l-1 3"/></svg>Recepty</a>
+  <a href="#nakup" data-t="nakup"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h18l-2 12H5zM8 8l4-5 4 5"/></svg>Nákup</a>
+  <a href="#ja" data-t="ja"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>Já</a>
+</nav>
+<div id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="wiz" class="wiz" hidden role="dialog" aria-modal="true" aria-label="Nastavení Misky"></div>
+<div id="toast" hidden><span id="tmsg"></span><button id="tundo">Zpět</button></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('cs-CZ');
+const kc=n=>fmt(n)+' Kč';
+const LS='miska-v1';
+// [id, název, kcal, bílkoviny, sacharidy, tuky na 100 g, kategorie, g na kus]
+const FOODS=[['oves','Ovesné vločky',372,13,60,7,'o'],['ryze','Rýže (suchá)',350,7,78,.6,'o'],['test','Těstoviny (suché)',355,12,72,1.5,'o'],['chleb','Celozrnný chléb',240,9,42,3.5,'o',40],['tort','Tortilla',300,8,50,7,'o',60],['quin','Quinoa (suchá)',368,14,64,6,'o'],['kusk','Kuskus (suchý)',360,12,72,1,'o'],['bram','Brambory',77,2,17,.1,'z'],['bat','Batáty',86,1.6,20,.1,'z'],['kure','Kuřecí prsa',110,23,0,1.5,'m'],['krut','Krůtí prsa',105,24,0,1,'m'],['hov','Mleté hovězí',250,17,0,20,'m'],['vep','Vepřová panenka',120,21,0,4,'m'],['los','Losos',200,20,0,13,'m'],['tun','Tuňák ve vlastní šťávě',110,25,0,1,'t'],['sunka','Šunka výběrová',110,19,1,3.5,'m'],['vejce','Vejce',143,12.6,.7,9.5,'d',55],['rjog','Řecký jogurt 0 %',59,10,3.6,.4,'d'],['bjog','Bílý jogurt',66,4,5,3.5,'d'],['tvar','Tvaroh polotučný',118,13,4,5,'d'],['cott','Cottage sýr',90,11,3.4,4,'d'],['mleko','Mléko 1,5 %',46,3.4,4.8,1.5,'d'],['eidam','Eidam 30 %',260,27,0,17,'d'],['mozz','Mozzarella',250,18,2,19,'d'],['parm','Parmazán',430,38,0,29,'d'],['maslo','Máslo',717,.9,.1,81,'d'],['olej','Olivový olej',884,0,0,100,'t'],['arasm','Arašídové máslo',600,25,15,50,'t'],['mand','Mandle',580,21,22,50,'t'],['chia','Chia semínka',486,17,42,31,'t'],['banan','Banán',89,1.1,23,.3,'z',120],['jabl','Jablko',52,.3,14,.2,'z',150],['bor','Borůvky',57,.7,14,.3,'z'],['jah','Jahody',32,.7,7.7,.3,'z'],['avo','Avokádo',160,2,9,15,'z',150],['raj','Rajčata',18,.9,3.9,.2,'z',100],['okur','Okurka',15,.7,3.6,.1,'z',300],['papr','Paprika',26,1,6,.3,'z',150],['cib','Cibule',40,1.1,9,.1,'z',80],['cesn','Česnek',149,6.4,33,.5,'z',5],['mrk','Mrkev',41,.9,10,.2,'z',80],['brok','Brokolice',34,2.8,7,.4,'z'],['spen','Špenát',23,2.9,3.6,.4,'z'],['cuk','Cuketa',17,1.2,3.1,.3,'z',250],['salat','Ledový salát',14,.9,3,.1,'z'],['zamp','Žampiony',22,3.1,3.3,.3,'z'],['citr','Citron',29,1.1,9,.3,'z',80],['kuk','Kukuřice (konzerva)',80,2.5,16,1.2,'t'],['cizr','Cizrna (konzerva)',120,7,18,2.5,'t'],['cocka','Červená čočka (suchá)',340,24,60,1.5,'t'],['faz','Fazole (konzerva)',90,6,15,.5,'t'],['kokm','Kokosové mléko',197,2,3,21,'t'],['pass','Passata',30,1.5,5.5,.2,'t'],['med','Med',304,.3,82,0,'t'],['whey','Syrovátkový protein',380,75,8,5,'t'],['cokol','Hořká čokoláda',580,8,40,42,'t'],['soja','Sójová omáčka',53,8,5,0,'t'],['pesto','Pesto',450,5,6,45,'t'],['mrazz','Mražená zeleninová směs',50,3,8,.5,'x'],['sul','Sůl a koření',0,0,0,0,'x'],
+['mouka','Hladká mouka',364,10,76,1,'o'],['smet','Smetana na vaření 12 %',130,2.8,4,12,'d'],['kysz','Kysané zelí',20,1,4,.1,'z'],['knedl','Houskový knedlík',230,7,46,1.5,'o'],['plec','Vepřová plec',200,18,0,14,'m'],['steh','Kuřecí stehna bez kosti',180,18,0,12,'m'],['hovz','Hovězí zadní',130,22,0,4.5,'m'],['tresk','Treska (filé)',80,18,0,.7,'m'],['tofu','Tofu natural',120,13,2,7,'t'],['feta','Balkánský sýr',260,17,1,21,'d'],['kefir','Kefír',55,3.3,4,3,'d'],['pohan','Pohanka',343,13,72,3.4,'o'],['bulg','Bulgur',342,12,76,1.3,'o'],['zito','Žitný chléb',230,7,45,1.5,'o',40],['rohl','Rohlík',290,9,57,3,'o',43],['hrach','Hrášek mražený',80,5,14,.4,'z'],['fazl','Zelené fazolky mražené',30,1.8,7,.1,'z'],['dyne','Dýně Hokkaido',40,1.7,8,.1,'z',1000],['porek','Pórek',61,1.5,14,.3,'z',200],['celer','Celer bulva',40,1.5,9,.3,'z'],['hrus','Hruška',57,.4,15,.1,'z',170],['prot','Rajčatový protlak',80,4,15,.5,'t'],['vlas','Vlašské ořechy',650,15,14,65,'t'],['strou','Strouhanka',395,13,72,5,'o'],['gnoc','Gnocchi',160,4,33,.5,'o'],['nudl','Rýžové nudle',360,6,82,.6,'o'],['jarc','Jarní cibulka',32,1.8,7,.2,'z',15],['kysok','Kyselé okurky',20,.5,4,.1,'t',60],['cukr','Cukr',400,0,100,0,'t'],
+['hermel','Hermelín',300,20,0,24,'d',120],['zaks','Zakysaná smetana',150,3,4,14,'d'],['smsl','Smetana ke šlehání 33 %',310,2,3,33,'d'],['skyr','Skyr',63,11,4,.2,'d'],['krkov','Vepřová krkovice',250,17,0,20,'m'],['mlvep','Mleté vepřové',260,17,0,21,'m'],['mlmix','Mleté maso mix',240,18,0,18,'m'],['part','Párky',280,12,2,25,'m',50],['klob','Klobása',320,14,1,29,'m',100],['slan','Anglická slanina',400,14,1,38,'m'],['pstr','Pstruh',140,20,0,6.5,'m'],['krev','Krevety',85,18,0,1,'m'],['makr','Uzená makrela',300,19,0,25,'m'],['cocz','Hnědá čočka (suchá)',350,25,60,1,'t'],['hrachs','Hrách půlený (suchý)',340,23,60,1.2,'t'],['jahl','Jáhly',378,11,73,4,'o'],['kroup','Kroupy',350,10,75,1,'o'],['polent','Polenta',360,8,78,1.5,'o'],['krup','Dětská krupice',350,11,72,1,'o'],['lasag','Těstoviny na lasagne',360,12,72,1.5,'o'],['pizzat','Těsto na pizzu',270,7,48,5,'o'],['toast','Toastový chléb',270,8,49,4,'o',25],['musli','Müsli',380,10,62,8,'o'],['vajnud','Vaječné nudle',370,13,70,4,'o'],['lilek','Lilek',25,1,6,.2,'z',300],['kvet','Květák',25,2,5,.3,'z',800],['zeli','Bílé zelí',25,1.3,6,.1,'z'],['cerv','Červená řepa',43,1.6,10,.2,'z',150],['pomer','Pomeranč',47,.9,12,.1,'z',200],['mrazov','Mražené ovoce',50,1,11,.3,'z'],['rozin','Rozinky',300,3,79,.5,'t'],['kokos','Strouhaný kokos',660,6,24,62,'t'],['kakao','Kakao',230,20,13,12,'t'],['hum','Hummus',170,8,14,10,'t'],['ananas','Ananas (konzerva)',60,.5,15,.1,'t']];
+// orientační cena Kč/kg (ČR 2026) a příznaky: m maso, r ryby, d mléko, e vejce, g lepek, n ořechy, a arašídy, s sója, c celer, h med
+const PFS='oves:45:g,ryze:50,test:50:g,chleb:70:g,tort:120:g,quin:150,kusk:80:g,bram:25,bat:70,kure:200:m,krut:230:m,hov:220:m,vep:280:m,los:450:r,tun:300:r,sunka:280:m,vejce:85:e,rjog:90:d,bjog:50:d,tvar:110:d,cott:140:d,mleko:25:d,eidam:180:d,mozz:200:d,parm:500:d,maslo:230:d,olej:250,arasm:200:a,mand:350:n,chia:250,banan:35,jabl:40,bor:250,jah:150,avo:150,raj:70,okur:50,papr:90,cib:25,cesn:150,mrk:25,brok:90,spen:160,cuk:50,salat:60,zamp:110,citr:60,kuk:70,cizr:60,cocka:70,faz:50,kokm:120,pass:50,med:200:h,whey:600:d,cokol:350,soja:150:sg,pesto:400:dn,mrazz:70,sul:0,mouka:18:g,smet:90:d,kysz:50,knedl:80:ge,plec:170:m,steh:150:m,hovz:350:m,tresk:250:r,tofu:150:s,feta:180:d,kefir:45:d,pohan:70,bulg:70:g,zito:60:g,rohl:70:g,hrach:80,fazl:80,dyne:40,porek:60,celer:40:c,hrus:50,prot:120,vlas:350:n,strou:60:g,gnoc:100:g,nudl:120,jarc:150,kysok:60,cukr:25,hermel:250:d,zaks:100:d,smsl:110:d,skyr:110:d,krkov:150:m,mlvep:150:m,mlmix:160:m,part:150:m,klob:170:m,slan:300:m,pstr:300:r,krev:400:r,makr:220:r,cocz:60,hrachs:40,jahl:60,kroup:40:g,polent:50,krup:30:g,lasag:80:g,pizzat:120:g,toast:60:g,musli:120:gn,vajnud:60:ge,lilek:70,kvet:50,zeli:20,cerv:30,pomer:35,mrazov:120,rozin:150,kokos:200,kakao:300,hum:200,ananas:80';
+const F={},FN={};FOODS.forEach(a=>{F[a[0]]={id:a[0],n:a[1],k:a[2],p:a[3],c:a[4],f:a[5],cat:a[6],pc:a[7]||0,pr:0,fl:''};FN[a[1].toLowerCase()]=a[0]});
+PFS.split(',').forEach(s=>{const[id,pr,fl]=s.split(':');if(F[id]){F[id].pr=+pr;F[id].fl=fl||''}});
+const CATS={z:'Ovoce a zelenina',m:'Maso a ryby',d:'Mléčné a vejce',o:'Pečivo a obiloviny',t:'Trvanlivé',x:'Ostatní'};
+const SLOTS=[['s','Snídaně'],['o','Oběd'],['v','Večeře'],['n','Svačina']];
+const RCAT={s:'Snídaně',o:'Oběd',v:'Večeře',n:'Svačina'};
+const DAYS=['Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota','Neděle'];
+const DSH=['Po','Út','St','Čt','Pá','So','Ne'];
+const DIETS=[['none','Bez omezení','Jím všechno'],['veg','Vegetariánská','Bez masa a ryb'],['vegan','Veganská','Jen rostlinná strava'],['pesc','Pescetariánská','Ryby ano, maso ne'],['gf','Bezlepková','Bez lepku'],['lf','Bez laktózy','Bez mléčných výrobků'],['lowcarb','Méně sacharidů','Do 30 g sacharidů na porci'],['protein','Hodně bílkovin','Přednost jídlům s bílkovinami']];
+const DIETX={veg:'mr',vegan:'mrdeh',pesc:'m',gf:'g',lf:'d'};
+const ALLERG=[['g','Lepek'],['d','Mléko a laktóza'],['e','Vejce'],['a','Arašídy'],['n','Ořechy'],['s','Sója'],['r','Ryby'],['c','Celer']];
+const EQUIP=[['trouba','Trouba'],['mikro','Mikrovlnka'],['mixer','Mixér'],['airfryer','Airfryer']];
+const STYLES=[['ceska','Česká klasika'],['ital','Italská'],['asie','Asijská'],['fit','Fit a lehká'],['rychle','Rychlovky'],['levne','Levná jídla'],['sladke','Sladké snídaně'],['mex','Mexická'],['pol','Polévky']];
+const TIMES=[[15,'Do 15 minut','Jen rychlovky'],[30,'Do 30 minut','Běžné vaření'],[45,'Do 45 minut','Mám čas'],[0,'Na čase nezáleží','Klidně i pomalé vaření']];
+const STORES=[['kaufland','Kaufland',.97,'v Kauflandu'],['lidl','Lidl',.94,'v Lidlu'],['penny','Penny',.96,'v Penny'],['billa','Billa',1.07,'v Bille'],['albert','Albert',1.04,'v Albertu']];
+const storeIn=k=>(STORES.find(s=>s[0]===k)||[0,0,0,''])[3];
+const storeName=k=>(STORES.find(s=>s[0]===k)||[0,''])[1];
+let AK=null;try{AK=JSON.parse(localStorage.getItem('miska-akce')||'null')}catch(e){}
+const akce=(id,st)=>{st=st??prefs().store;return st&&AK&&AK.st&&AK.st[st]&&AK.st[st][id]||null};
+const akTag=id=>{const a=akce(id);return a?` <span class="tag ak" title="${esc(a[1])}">akce${a[2]?' '+a[2]+' %':''}</span>`:''};
+const DISG=[['vep','Vepřové maso',['vep','plec','krkov','mlvep','mlmix','sunka','slan','part','klob']],['hov','Hovězí maso',['hov','hovz','mlmix']],['dru','Drůbež',['kure','krut','steh']],['ryb','Ryby a mořské plody',['los','tun','tresk','pstr','krev','makr']],['uz','Uzeniny a slanina',['sunka','slan','part','klob','makr']],['hou','Houby',['zamp']],['lus','Luštěniny',['cocka','cocz','hrachs','faz','cizr','hum','hrach']],['cib','Cibule a česnek',['cib','jarc','porek','cesn']],['syr','Sýry',['eidam','mozz','parm','feta','hermel','cott']],['vaj','Vejce',['vejce']],['zel','Zelí, květák, brokolice',['zeli','kysz','kvet','brok']],['raj','Rajčata a rajčatové omáčky',['raj','pass','prot']],['pap','Paprika',['papr']],['kok','Kokos',['kokm','kokos']],['tof','Tofu a sója',['tofu','soja']],['lil','Lilek a cuketa',['lilek','cuk']],['dyn','Dýně a batáty',['dyne','bat']],['kys','Kyselé okurky a zelí',['kysok','kysz']],['avo','Avokádo',['avo']],['ore','Ořechy a semínka',['vlas','mand','chia','arasm']],['ovo','Ovoce ve slaném jídle',['ananas']],['pal','Pikantní jídla',null],['sla','Sladká hlavní jídla',null],['pol','Polévky jako hlavní jídlo',null]];
+const STAPLES=['olej','sul','cib','cesn','mouka','cukr','ryze','test','oves','vejce','maslo','mleko','pass','soja','med','strou'];
+const B=(id,name,cat,serv,time,ings,steps,tg,eq)=>({id,name,cat,serv,time,ings:ings.map(([f,g])=>({f,g})),steps,tg:tg?tg.split(' '):[],eq:eq?eq.split(' '):[]});
+const BUILT=[
+B('b1','Ovesná kaše s banánem a arašídovým máslem','s',1,10,[['oves',60],['mleko',200],['banan',100],['arasm',15]],['Vločky povař v mléce 3–4 minuty.','Navrch dej nakrájený banán a arašídové máslo.'],'sladke levne'),
+B('b2','Řecký jogurt s borůvkami a chia','s',1,5,[['rjog',250],['bor',100],['chia',10],['med',10]],['Jogurt promíchej s chia a medem.','Posyp borůvkami.'],'sladke fit rychle'),
+B('b3','Míchaná vejce se špenátem','s',1,10,[['vejce',165],['spen',60],['maslo',5],['chleb',80]],['Na másle zavadni špenát.','Přidej rozšlehaná vejce a míchej do zatuhnutí.','Podávej s chlebem.'],'fit rychle'),
+B('b4','Tvarohová pomazánka na chlebu','s',1,10,[['tvar',125],['chleb',80],['okur',80],['raj',100]],['Tvaroh osol, opepři, případně přidej pažitku.','Namaž na chléb a obloz zeleninou.'],'ceska levne'),
+B('b5','Kuře s rýží a brokolicí','o',2,30,[['kure',300],['ryze',150],['brok',300],['olej',10],['cesn',5]],['Uvař rýži.','Kuře nakrájej a opeč na oleji s česnekem.','Brokolici povař 4 minuty nebo dej na páru.'],'fit'),
+B('b6','Čočkový dhal s kokosovým mlékem','o',3,35,[['cocka',200],['kokm',200],['pass',200],['cib',80],['cesn',10],['spen',100],['ryze',180]],['Orestuj cibuli s česnekem a kari kořením.','Přidej čočku, passatu, kokosové mléko a 400 ml vody, vař 20 minut.','Vmíchej špenát a podávej s rýží.'],'asie levne'),
+B('b7','Těstoviny s mletým masem a rajčaty','o',3,30,[['test',270],['hov',400],['pass',500],['cib',80],['cesn',10],['parm',30]],['Orestuj cibuli a maso dozlatova.','Přilij passatu a duste 15 minut.','Smíchej s uvařenými těstovinami a posyp parmazánem.'],'ital'),
+B('b8','Losos s bramborem a okurkovým salátem','v',2,30,[['los',300],['bram',500],['okur',150],['salat',100],['olej',10],['citr',40]],['Brambory uvař ve slupce.','Lososa peč 12–15 minut na 200 °C.','Zeleninu zakápni olejem a citronem.'],'fit','trouba'),
+B('b9','Kuřecí wrap se zeleninou','o',2,20,[['tort',120],['kure',250],['papr',150],['salat',60],['rjog',100],['kuk',80]],['Kuře opeč a nakrájej na nudličky.','Jogurt dochuť solí a česnekem.','Vše zabal do tortilly.'],'rychle fit'),
+B('b10','Krůtí s batáty a cuketou','v',2,35,[['krut',300],['bat',400],['cuk',300],['olej',10]],['Batáty a cuketu nakrájej, pokapej olejem a peč 25 minut na 200 °C.','Krůtí maso opeč na pánvi.'],'fit','trouba'),
+B('b11','Tuňákový salát s cizrnou','v',1,10,[['tun',120],['cizr',120],['raj',150],['okur',100],['olej',10],['citr',20]],['Vše nakrájej, smíchej a dochuť olejem, citronem a solí.'],'rychle fit'),
+B('b12','Žampionové rizoto','v',2,35,[['ryze',160],['zamp',300],['cib',80],['parm',30],['maslo',15]],['Orestuj cibuli a žampiony na másle.','Přidej rýži a postupně podlévej vývarem, míchej 18 minut.','Vmíchej parmazán.'],'ital'),
+B('b13','Zeleninová omeleta se sýrem','v',1,15,[['vejce',165],['papr',80],['zamp',80],['eidam',30],['chleb',40]],['Zeleninu krátce orestuj.','Zalij rozšlehanými vejci, posyp sýrem a nech zatuhnout pod pokličkou.'],'rychle levne'),
+B('b14','Proteinový shake s banánem','n',1,3,[['whey',30],['mleko',300],['banan',120]],['Vše rozmixuj.'],'rychle fit','mixer'),
+B('b15','Cottage s jablkem a mandlemi','n',1,5,[['cott',150],['jabl',150],['mand',20]],['Jablko nakrájej, smíchej s cottage a posyp mandlemi.'],'rychle fit'),
+B('b16','Jahodový tvaroh','n',1,5,[['tvar',250],['jah',150],['med',10]],['Tvaroh rozmixuj s polovinou jahod a medem, zbytek jahod dej navrch.'],'sladke rychle','mixer'),
+B('b17','Pohanková kaše s hruškou a ořechy','s',1,15,[['pohan',60],['mleko',200],['hrus',120],['vlas',15],['med',10]],['Pohanku propláchni a vař v mléce 12 minut.','Přidej nakrájenou hrušku, ořechy a med.'],'sladke'),
+B('b18','Rohlík se šunkou, sýrem a paprikou','s',1,5,[['rohl',86],['sunka',50],['eidam',30],['papr',80],['maslo',10]],['Rohlíky namaž máslem.','Obloz šunkou, sýrem a paprikou.'],'ceska rychle levne'),
+B('b19','Kefírové vločky přes noc s jablkem','s',1,5,[['oves',50],['kefir',250],['jabl',150]],['Večer smíchej vločky s kefírem a dej do lednice.','Ráno přidej nastrouhané jablko a skořici.'],'sladke rychle levne'),
+B('b20','Avokádový toast s vejcem','s',1,10,[['chleb',80],['avo',75],['vejce',55],['raj',50]],['Chléb opeč a namaž rozmačkaným avokádem.','Navrch dej vejce natvrdo nebo sázené a rajče.'],'fit rychle'),
+B('b21','Tofu míchanice se zeleninou','s',1,15,[['tofu',150],['papr',80],['spen',50],['olej',5],['zito',80]],['Tofu rozdrob vidličkou.','Orestuj na oleji s paprikou, kurkumou a solí.','Vmíchej špenát a podávej s chlebem.'],'fit'),
+B('b22','Vepřová pečeně se zelím a knedlíkem','o',4,120,[['plec',600],['knedl',600],['kysz',500],['cib',150],['mouka',20],['sul',10]],['Maso osol, potři kmínem a česnekem, dej na plech s cibulí a trochou vody.','Peč přikryté 90 minut na 170 °C, občas podlij.','Zelí poduš s cibulkou a zahusti moukou.','Knedlík nakrájej a ohřej v páře.'],'ceska','trouba'),
+B('b23','Kuřecí paprikáš s těstovinami','o',4,45,[['steh',600],['cib',150],['smet',200],['mouka',20],['papr',150],['test',320]],['Orestuj cibuli, přidej mletou papriku a kuře.','Podlij vodou a duste 25 minut.','Smetanu rozmíchej s moukou, vlij a povař 5 minut.','Podávej s těstovinami.'],'ceska'),
+B('b24','Hovězí guláš s chlebem','o',4,120,[['hovz',600],['cib',300],['prot',70],['sul',10],['zito',320]],['Cibuli osmaž dozlatova.','Přidej maso, papriku, kmín a protlak, orestuj.','Podlij vodou a duste 90 minut doměkka.','Podávej s chlebem.'],'ceska'),
+B('b25','Pečený kuřecí řízek s bramborami','v',2,40,[['kure',300],['vejce',55],['strou',60],['bram',500],['maslo',15],['mleko',80]],['Kuře nakrájej, obal ve vejci a strouhance.','Peč na plechu s pečicím papírem 20 minut na 200 °C.','Brambory uvař a rozmačkej s máslem a mlékem.'],'ceska','trouba'),
+B('b26','Čočka na kyselo s vejcem','o',3,40,[['cocka',250],['cib',100],['mouka',20],['vejce',165],['kysok',180],['chleb',120]],['Čočku uvař doměkka.','Z cibule a mouky udělej jíšku a vmíchej do čočky.','Dochuť octem, solí a cukrem.','Podávej s vejcem, okurkou a chlebem.'],'ceska levne'),
+B('b27','Fazolové chilli s rýží','o',4,35,[['faz',800],['kuk',280],['pass',500],['cib',100],['papr',150],['ryze',240]],['Orestuj cibuli a papriku s chilli a kmínem.','Přidej fazole, kukuřici a passatu, vař 20 minut.','Podávej s rýží.'],'levne'),
+B('b28','Kuřecí rizoto s hráškem','o',3,35,[['ryze',240],['kure',300],['hrach',200],['cib',80],['parm',30],['maslo',15]],['Orestuj cibuli a kuře na másle.','Přidej rýži, postupně podlévej vývarem a míchej 18 minut.','Na konci přidej hrášek a parmazán.'],'ital'),
+B('b29','Dýňová krémová polévka','o',4,35,[['dyne',1000],['cib',100],['bram',200],['smet',200],['chleb',160]],['Dýni a brambory nakrájej, orestuj s cibulí.','Zalij vodou a vař 20 minut.','Rozmixuj se smetanou a podávej s chlebem.'],'fit levne','mixer'),
+B('b30','Bramboračka s houbami','o',4,45,[['bram',600],['mrk',150],['celer',100],['zamp',200],['cib',100],['mouka',20],['chleb',160]],['Zeleninu a houby nakrájej a vař v osolené vodě 20 minut.','Z cibule a mouky udělej jíšku a zahusti.','Dochuť majoránkou a česnekem.'],'ceska levne'),
+B('b31','Kuřecí nudle z woku','o',2,20,[['nudl',140],['kure',250],['papr',150],['mrk',80],['soja',30],['olej',10],['jarc',30]],['Nudle zalij horkou vodou.','Kuře a zeleninu prudce orestuj na oleji.','Přidej nudle a sójovou omáčku, promíchej.'],'asie rychle'),
+B('b32','Gnocchi se špenátem a sýrem','v',2,15,[['gnoc',500],['spen',200],['smet',100],['parm',30],['cesn',5]],['Gnocchi uvař podle návodu.','Na pánvi zavadni špenát s česnekem, přilij smetanu.','Vmíchej gnocchi a parmazán.'],'ital rychle'),
+B('b33','Treska s bramborovou kaší a fazolkami','v',2,30,[['tresk',300],['bram',500],['mleko',80],['maslo',15],['fazl',200]],['Brambory uvař a rozmačkej s mlékem a máslem.','Tresku osol a opeč 3 minuty z každé strany.','Fazolky povař 5 minut.'],'fit'),
+B('b34','Bulgurový salát s balkánským sýrem','v',2,20,[['bulg',140],['feta',100],['okur',150],['raj',150],['papr',100],['olej',15],['citr',30]],['Bulgur zalij vroucí vodou a nech 15 minut nabobtnat.','Přidej nakrájenou zeleninu a sýr.','Dochuť olejem a citronem.'],'fit rychle'),
+B('b35','Pečená zelenina s cizrnou a tofu','v',2,40,[['cizr',240],['tofu',200],['cuk',250],['papr',150],['cib',80],['olej',15]],['Zeleninu, cizrnu a tofu nakrájej a promíchej s olejem a kořením.','Peč 30 minut na 200 °C.'],'fit','trouba'),
+B('b36','Těstoviny s pestem a mozzarellou','v',2,15,[['test',200],['pesto',60],['raj',200],['mozz',125]],['Uvař těstoviny.','Smíchej s pestem, rajčaty a natrhanou mozzarellou.'],'ital rychle'),
+B('b37','Kuskus s kuřetem a zeleninou','o',2,20,[['kusk',140],['kure',250],['cuk',200],['papr',100],['olej',10]],['Kuskus zalij vroucí vodou a přikryj.','Kuře a zeleninu orestuj na oleji.','Smíchej a dochuť kořením.'],'rychle fit'),
+B('b38','Lečo s vejci a chlebem','v',2,25,[['papr',400],['raj',300],['cib',100],['vejce',220],['olej',10],['chleb',120]],['Orestuj cibuli, přidej papriku a duste 10 minut.','Přidej rajčata a vejce, míchej do zatuhnutí.','Podávej s chlebem.'],'ceska levne'),
+B('b39','Zapečené těstoviny se šunkou','o',3,45,[['test',250],['sunka',200],['vejce',110],['mleko',150],['eidam',60],['cib',50]],['Uvař těstoviny a smíchej s nakrájenou šunkou a cibulkou.','Zalij vejci rozšlehanými s mlékem, posyp sýrem.','Zapékej 25 minut na 180 °C.'],'ceska levne','trouba'),
+B('b40','Kuřecí stehna z airfryeru s batáty','v',2,30,[['steh',400],['bat',400],['olej',10],['salat',80]],['Stehna a batáty okořeň a pokapej olejem.','Smaž v airfryeru 20–25 minut na 190 °C.','Podávej se salátem.'],'fit','airfryer'),
+B('b41','Tofu s rýží a brokolicí','v',2,25,[['tofu',300],['ryze',150],['brok',300],['soja',30],['olej',10],['cesn',5]],['Uvař rýži.','Tofu nakrájej a opeč dozlatova.','Přidej brokolici, česnek a sójovou omáčku.'],'asie fit'),
+B('b42','Hruška s arašídovým máslem','n',1,2,[['hrus',170],['arasm',20]],['Hrušku nakrájej a namáčej v arašídovém másle.'],'rychle sladke'),
+B('b43','Žitný chléb s cottage a okurkou','n',1,5,[['zito',40],['cott',100],['okur',80]],['Namaž cottage na chléb a obloz okurkou.'],'rychle fit levne'),
+B('b44','Jogurt s ořechy a medem','n',1,2,[['bjog',150],['vlas',15],['med',10]],['Jogurt posyp ořechy a pokapej medem.'],'rychle sladke'),
+B('b45','Hrnková omeleta z mikrovlnky','s',1,5,[['vejce',110],['sunka',30],['eidam',20],['papr',50]],['Vejce rozšlehej v hrnku s nakrájenou šunkou, sýrem a paprikou.','Ohřívej 90 sekund, v půlce zamíchej.'],'rychle','mikro'),
+B('b46','Lívance s tvarohem a ovocem','s',2,20,[['mouka',150],['mleko',200],['vejce',55],['tvar',125],['mrazov',150],['olej',10]],['Smíchej mouku, mléko a vejce na husté těstíčko.','Na pánvi s troškou oleje osmaž malé lívance z obou stran.','Podávej s tvarohem a ovocem.'],'sladke ceska'),
+B('b47','Krupicová kaše s kakaem','s',1,10,[['krup',50],['mleko',250],['kakao',5],['cukr',10],['maslo',5]],['Krupici vsyp do vroucího mléka a za stálého míchání vař 5 minut.','Posyp kakaem s cukrem a přidej kousek másla.'],'sladke ceska levne rychle'),
+B('b48','Jáhlová kaše s jablkem a skořicí','s',1,20,[['jahl',50],['mleko',200],['jabl',150],['med',10]],['Jáhly propláchni horkou vodou.','Vař je v mléce 15 minut doměkka.','Přidej nastrouhané jablko, skořici a med.'],'sladke'),
+B('b49','Müsli se skyrem a ovocem','s',1,3,[['musli',50],['skyr',200],['mrazov',100]],['Skyr dej do misky, přidej müsli a rozmražené ovoce.'],'rychle fit sladke'),
+B('b50','Sázená vejce na slanině s chlebem','s',1,10,[['vejce',110],['slan',30],['chleb',80],['raj',80]],['Slaninu opeč dokřupava.','Přidej vejce a nech zatáhnout.','Podávej s chlebem a rajčetem.'],'rychle'),
+B('b51','Toasty se šunkou a sýrem','s',1,10,[['toast',75],['sunka',50],['eidam',40]],['Mezi plátky chleba dej šunku a sýr.','Opeč na pánvi nebo v toustovači dozlatova.'],'rychle levne'),
+B('b52','Chléb s hummusem a zeleninou','s',1,5,[['chleb',80],['hum',60],['okur',80],['papr',60]],['Chléb namaž hummusem a obloz nakrájenou zeleninou.'],'rychle fit'),
+B('b53','Hermelínová pomazánka s rohlíkem','s',2,10,[['hermel',120],['maslo',40],['cib',30],['rohl',172]],['Hermelín nastrouhej, smíchej s měkkým máslem a jemně nakrájenou cibulí.','Dochuť paprikou a solí, podávej s rohlíky.'],'ceska'),
+B('b54','Vajíčková pomazánka s chlebem','s',2,15,[['vejce',220],['zaks',60],['cib',30],['chleb',160],['okur',100]],['Vejce uvař natvrdo, oloupej a nastrouhej.','Smíchej se zakysanou smetanou, cibulkou, solí a hořčicí.','Podávej na chlebu s okurkou.'],'ceska levne'),
+B('b55','Francouzský toast s ovocem','s',1,10,[['toast',75],['vejce',55],['mleko',50],['mrazov',100],['maslo',5],['med',10]],['Vejce rozšlehej s mlékem a namoč v něm toastový chléb.','Opeč na másle z obou stran.','Podávej s ovocem a medem.'],'sladke rychle'),
+B('b56','Ovesné palačinky s banánem','s',1,15,[['oves',50],['vejce',110],['banan',120],['olej',5]],['Vločky, vejce a polovinu banánu rozmixuj.','Na pánvi usmaž malé palačinky.','Podávej se zbytkem banánu.'],'fit sladke','mixer'),
+B('b57','Ovocná smoothie miska s ořechy','s',1,5,[['mrazov',200],['banan',120],['bjog',150],['vlas',10]],['Mražené ovoce, banán a jogurt rozmixuj dohusta.','Nalij do misky a posyp ořechy.'],'sladke rychle','mixer'),
+B('b58','Rýžová kaše s ovocem','s',1,25,[['ryze',50],['mleko',250],['mrazov',100],['cukr',10]],['Rýži vař v mléce na mírném ohni 20 minut a míchej.','Oslaď a přidej ovoce.'],'sladke levne'),
+B('b59','Cottage s rajčaty a žitným chlebem','s',1,5,[['cott',150],['raj',150],['zito',80]],['Cottage osol a opepři, podávej s rajčaty a chlebem.'],'rychle fit'),
+B('b60','Míchaná vejce s párkem','s',1,10,[['vejce',110],['part',50],['cib',30],['chleb',60]],['Na pánvi orestuj cibulku a nakrájený párek.','Přidej vejce a míchej do zatuhnutí.'],'ceska rychle'),
+B('b61','Kokosová chia kaše','s',1,5,[['chia',30],['kokm',100],['mleko',100],['mrazov',100]],['Chia smíchej s kokosovým mlékem a mlékem, nech přes noc v lednici.','Ráno přidej ovoce.'],'sladke rychle'),
+B('b62','Jogurt s müsli a jablkem','s',1,3,[['bjog',200],['musli',40],['jabl',150]],['Jogurt posyp müsli a nakrájeným jablkem.'],'rychle levne sladke'),
+B('b63','Avokádová pomazánka s vejcem','s',2,10,[['avo',150],['vejce',110],['citr',20],['zito',160]],['Avokádo rozmačkej s citronem a solí.','Přimíchej nakrájená vejce natvrdo a namaž na chléb.'],'fit rychle'),
+B('b64','Shakshuka s chlebem','s',2,25,[['vejce',220],['pass',300],['papr',150],['cib',80],['olej',10],['chleb',120]],['Orestuj cibuli a papriku, přidej passatu, kmín a chilli.','Udělej důlky, vyklepni do nich vejce a duste pod pokličkou 8 minut.','Podávej s chlebem.'],'pal'),
+B('b65','Tofu sendvič se zeleninou','s',1,10,[['toast',75],['tofu',100],['salat',30],['raj',60],['hum',30]],['Tofu nakrájej na plátky a opeč se sójovou omáčkou.','Toast namaž hummusem a obloz tofu a zeleninou.'],'rychle'),
+B('b66','Svíčková na smetaně s knedlíkem','o',4,150,[['hovz',700],['mrk',200],['celer',150],['cib',150],['smsl',250],['knedl',600],['maslo',30],['mouka',30]],['Maso a zeleninu orestuj na másle, přidej nové koření a bobkový list.','Podlij vodou a duste 2 hodiny doměkka.','Zeleninu rozmixuj se smetanou a moukou, povař a dochuť cukrem a citronem.','Podávej s knedlíkem.'],'ceska','mixer'),
+B('b67','Španělský ptáček s rýží','o',4,90,[['hovz',600],['slan',80],['part',100],['vejce',110],['kysok',120],['cib',100],['ryze',300]],['Plátky masa naklepej, obal slaninou, párkem, vejcem a okurkou a zaroluj.','Orestuj a duste s cibulí ve vodě 70 minut.','Šťávu zahusti a podávej s rýží.'],'ceska'),
+B('b68','Rajská omáčka s hovězím a těstovinami','o',4,90,[['hovz',600],['pass',700],['cib',100],['smsl',100],['cukr',30],['test',320]],['Maso uvař doměkka.','Orestuj cibuli, přidej passatu a vývar, povař 20 minut.','Dochuť cukrem a octem, vmíchej smetanu.','Podávej s masem a těstovinami.'],'ceska'),
+B('b69','Koprová omáčka s vejcem a bramborem','o',3,30,[['mleko',500],['zaks',150],['mouka',40],['vejce',165],['bram',600]],['Z mouky a másla udělej jíšku a zalij mlékem.','Povař 10 minut, vmíchej zakysanou smetanu a kopr.','Podávej s vejci natvrdo a vařenými brambory.'],'ceska levne'),
+B('b70','Segedínský guláš s knedlíkem','o',4,90,[['plec',600],['kysz',600],['cib',150],['smsl',200],['mouka',30],['knedl',600]],['Cibuli orestuj, přidej maso, papriku a kmín.','Podlij a duste 45 minut.','Přidej zelí, duste 20 minut a zahusti smetanou s moukou.','Podávej s knedlíkem.'],'ceska'),
+B('b71','Pečený hermelín s bramborem','v',2,25,[['hermel',240],['bram',500],['salat',100],['olej',10]],['Brambory uvař.','Hermelín nařízni, okořeň a peč 12 minut na 200 °C.','Podávej s bramborem a salátem.'],'ceska','trouba'),
+B('b72','Bramboráky s kysaným zelím','v',3,40,[['bram',800],['vejce',110],['mouka',100],['cesn',15],['olej',60],['kysz',300]],['Brambory nastrouhej a vymačkej.','Smíchej s vejci, moukou, česnekem a majoránkou.','Smaž na oleji placky dozlatova a podávej se zelím.'],'ceska levne'),
+B('b73','Pečená kuřecí stehna s bramborem','o',4,90,[['steh',800],['bram',1000],['cib',100],['olej',20]],['Stehna osol, okořeň a dej do pekáče s brambory a cibulí.','Peč 60 minut na 190 °C, občas přelij šťávou.'],'ceska','trouba'),
+B('b74','Vepřový řízek s bramborovým salátem','o',4,60,[['plec',500],['vejce',110],['strou',120],['mouka',50],['olej',100],['bram',800],['kysok',150],['mrk',100],['zaks',100]],['Brambory a mrkev uvař, nakrájej a smíchej s okurkou a zakysanou smetanou.','Maso naklepej, obal v mouce, vejci a strouhance.','Smaž na oleji dozlatova.'],'ceska'),
+B('b75','Grilovaná krkovice se zelným salátem','o',3,30,[['krkov',600],['zeli',300],['mrk',100],['zito',240],['olej',10]],['Krkovici okořeň a opeč na pánvi nebo grilu.','Zelí a mrkev nastrouhej a zakápni octem a olejem.','Podávej s chlebem.'],'ceska'),
+B('b76','Špenát s vejcem a bramborem','v',3,30,[['spen',500],['vejce',165],['bram',700],['mleko',100],['cesn',10],['mouka',20]],['Brambory uvař.','Špenát poduš s česnekem, zahusti moukou rozmíchanou v mléce.','Podávej s vejci a brambory.'],'ceska levne'),
+B('b77','Bramborový guláš s párky','o',4,45,[['bram',1000],['part',300],['cib',150],['prot',70],['mouka',20]],['Cibuli orestuj s paprikou a protlakem.','Přidej brambory, zalij vodou a vař 20 minut.','Přidej párky a zahusti moukou.'],'ceska levne'),
+B('b78','Hrachová kaše s cibulkou a párkem','o',3,60,[['hrachs',300],['cib',150],['olej',20],['part',150],['kysok',120],['zito',120]],['Hrách namoč přes noc a uvař doměkka, rozmačkej.','Cibuli osmaž dozlatova a dej navrch.','Podávej s párkem, okurkou a chlebem.'],'ceska levne'),
+B('b79','Čočková polévka','o',4,40,[['cocz',250],['mrk',150],['bram',300],['cib',100],['cesn',10],['chleb',160]],['Orestuj cibuli s česnekem, přidej čočku, mrkev a brambory.','Zalij vodou a vař 30 minut, dochuť majoránkou a octem.'],'pol levne'),
+B('b80','Kulajda','o',4,35,[['bram',500],['zamp',300],['zaks',200],['mouka',30],['vejce',220],['mleko',300]],['Brambory a houby vař ve vodě s kmínem 15 minut.','Přilij mléko se zakysanou smetanou a moukou a povař.','Dochuť koprem a octem, podávej s vejcem.'],'pol ceska'),
+B('b81','Gulášová polévka','o',4,60,[['hovz',400],['bram',500],['cib',200],['prot',50],['papr',150],['chleb',160]],['Cibuli osmaž, přidej maso, papriku a protlak.','Zalij vodou a vař 30 minut.','Přidej brambory a paprikovou zeleninu, vař dalších 20 minut.'],'pol ceska pal'),
+B('b82','Kuřecí vývar s nudlemi','o',4,90,[['steh',500],['mrk',200],['celer',150],['vajnud',150],['porek',100]],['Kuře a zeleninu dej do studené vody a pomalu vař hodinu.','Maso obereš a vrátíš do polévky.','Přidej uvařené nudle a petrželku.'],'pol ceska'),
+B('b83','Zelňačka s klobásou','o',4,45,[['kysz',500],['bram',400],['klob',200],['cib',100],['zaks',100],['mouka',20]],['Orestuj cibuli a klobásu.','Přidej zelí a brambory, zalij vodou a vař 25 minut.','Zahusti zakysanou smetanou s moukou.'],'pol ceska'),
+B('b84','Rajská polévka s rýží','o',4,30,[['pass',700],['cib',100],['ryze',100],['cukr',20],['maslo',20],['smsl',50]],['Cibuli orestuj na másle, přidej passatu a vodu.','Vař 15 minut, dochuť cukrem a solí.','Přidej uvařenou rýži a lžíci smetany.'],'pol levne'),
+B('b85','Brokolicová krémová polévka','o',4,30,[['brok',600],['bram',200],['cib',100],['smsl',100],['chleb',160]],['Zeleninu povař ve vodě 15 minut.','Rozmixuj se smetanou a dochuť muškátovým oříškem.'],'pol fit','mixer'),
+B('b86','Lasagne s masem','o',6,90,[['lasag',250],['mlmix',600],['pass',700],['cib',100],['mleko',500],['maslo',50],['mouka',50],['eidam',150]],['Z masa, cibule a passaty uvař omáčku.','Z másla, mouky a mléka uvař bešamel.','Vrstvi těstoviny, omáčku a bešamel, posyp sýrem.','Peč 40 minut na 180 °C.'],'ital','trouba'),
+B('b87','Špagety carbonara','o',2,20,[['test',200],['slan',100],['vejce',110],['parm',40]],['Uvař těstoviny.','Slaninu opeč dokřupava.','Vejce rozšlehej s parmazánem a vmíchej do horkých těstovin mimo plotnu.'],'ital rychle'),
+B('b88','Špagety s česnekem, olejem a chilli','v',2,15,[['test',200],['olej',30],['cesn',15],['parm',20]],['Uvař těstoviny.','Na oleji jemně orestuj česnek a chilli.','Smíchej s těstovinami a posyp parmazánem.'],'ital rychle levne pal'),
+B('b89','Pizza margherita','v',2,30,[['pizzat',400],['pass',150],['mozz',250],['olej',10]],['Těsto rozválej na plech.','Potři passatou s oreganem, poklaď mozzarellou.','Peč 12 minut na 240 °C.'],'ital','trouba'),
+B('b90','Rizoto s krevetami','v',2,30,[['ryze',160],['krev',200],['cib',80],['maslo',20],['citr',20],['parm',20]],['Cibuli orestuj na másle, přidej rýži.','Postupně podlévej vývarem a míchej 18 minut.','Přidej krevety, citron a parmazán.'],'ital'),
+B('b91','Těstoviny s tuňákem a rajčaty','o',2,20,[['test',200],['tun',160],['pass',300],['cib',60],['olej',10]],['Uvař těstoviny.','Cibuli orestuj, přidej passatu a tuňák a povař 5 minut.','Smíchej s těstovinami.'],'ital rychle levne'),
+B('b92','Zapečený lilek s mozzarellou','v',3,50,[['lilek',600],['pass',400],['mozz',250],['parm',40],['olej',20]],['Lilek nakrájej na plátky a opeč.','Vrstvi s passatou a mozzarellou, posyp parmazánem.','Zapékej 25 minut na 200 °C.'],'ital','trouba'),
+B('b93','Minestrone','o',4,40,[['mrk',150],['cuk',250],['bram',200],['fazl',150],['faz',400],['pass',300],['test',100],['cib',100]],['Zeleninu nakrájej a orestuj.','Přidej passatu, fazole a vodu, vař 20 minut.','Přidej těstoviny a vař do měkka.'],'pol ital fit levne'),
+B('b94','Gnocchi s rajčatovou omáčkou a mozzarellou','v',2,20,[['gnoc',500],['pass',300],['mozz',125],['cesn',5]],['Passatu povař s česnekem a bazalkou.','Přidej uvařené gnocchi a natrhanou mozzarellu.'],'ital rychle'),
+B('b95','Polenta se zeleninou a sýrem','v',2,30,[['polent',150],['cuk',250],['papr',150],['parm',40],['maslo',20]],['Polentu vař ve vodě za stálého míchání 10 minut, vmíchej máslo a parmazán.','Zeleninu opeč a podávej navrch.'],'ital'),
+B('b96','Kuřecí kari s rýží','o',4,35,[['kure',500],['kokm',400],['cib',100],['mrk',150],['ryze',300],['cesn',10]],['Cibuli a česnek orestuj s kari kořením a chilli.','Přidej kuře a mrkev, zalij kokosovým mlékem a duste 15 minut.','Podávej s rýží.'],'asie pal'),
+B('b97','Smažená rýže s vejcem a zeleninou','v',2,20,[['ryze',160],['vejce',165],['mrazz',300],['soja',30],['olej',15]],['Rýži uvař (nejlépe den předem).','Na oleji orestuj zeleninu, přidej vejce a rýži.','Dochuť sójovou omáčkou.'],'asie rychle levne'),
+B('b98','Vepřové na sladkokyselo s rýží','o',3,30,[['krkov',450],['papr',200],['ananas',200],['mrk',100],['soja',30],['ryze',240],['olej',15]],['Maso nakrájej na kostky a orestuj.','Přidej zeleninu a ananas.','Zalij sójovou omáčkou s octem, cukrem a kečupem a povař.','Podávej s rýží.'],'asie'),
+B('b99','Teriyaki losos s rýží','v',2,25,[['los',300],['ryze',150],['brok',300],['soja',40],['med',15]],['Uvař rýži a brokolici.','Lososa opeč, zalij sójovou omáčkou s medem a nech zhoustnout.'],'asie fit'),
+B('b100','Pad thai s krevetami','o',2,25,[['nudl',160],['krev',200],['vejce',110],['arasm',20],['jarc',30],['soja',30],['olej',15],['citr',20]],['Nudle namoč do horké vody.','Na oleji orestuj krevety, přidej vejce a nudle.','Dochuť sójovou omáčkou, citronem a chilli, posyp cibulkou.'],'asie pal'),
+B('b101','Krůtí kari s květákem','v',3,30,[['krut',400],['kvet',500],['kokm',200],['cib',80],['ryze',200]],['Cibuli orestuj s kari, přidej maso.','Přidej květák a kokosové mléko, duste 15 minut.','Podávej s rýží.'],'asie fit pal'),
+B('b102','Kuře kung pao','o',3,30,[['kure',450],['papr',200],['jarc',40],['arasm',30],['soja',40],['ryze',240],['olej',15]],['Kuře nakrájej a prudce orestuj s chilli.','Přidej papriku a cibulku.','Zalij sójovou omáčkou s arašídovým máslem a podávej s rýží.'],'asie pal'),
+B('b103','Vietnamská nudlová polévka s hovězím','o',3,40,[['hovz',300],['nudl',150],['jarc',40],['citr',30],['soja',30],['mrk',100]],['Uvař vývar s badyánem, skořicí a zázvorem.','Nudle spař horkou vodou.','Do misek dej nudle, tence nakrájené maso a zalij horkým vývarem.'],'pol asie'),
+B('b104','Tofu s arašídovou omáčkou a nudlemi','v',2,20,[['tofu',300],['nudl',140],['arasm',40],['soja',30],['brok',200]],['Tofu opeč dozlatova.','Arašídové máslo rozmíchej se sójovou omáčkou a vodou.','Smíchej s nudlemi a brokolicí.'],'asie rychle'),
+B('b105','Chilli con carne','o',4,45,[['mlmix',500],['faz',400],['kuk',280],['pass',500],['cib',100],['ryze',300]],['Orestuj cibuli a maso s kmínem a chilli.','Přidej passatu, fazole a kukuřici a vař 25 minut.','Podávej s rýží.'],'mex pal'),
+B('b106','Burrito bowl s kuřetem','o',2,25,[['kure',300],['ryze',150],['faz',240],['kuk',140],['raj',150],['avo',150],['zaks',60]],['Uvař rýži, kuře okořeň a opeč.','Do misky naskládej rýži, fazole, kukuřici, rajčata, avokádo a kuře.','Dej lžíci zakysané smetany.'],'mex fit'),
+B('b107','Quesadilla se sýrem a fazolemi','v',2,15,[['tort',240],['eidam',120],['faz',240],['papr',100]],['Na polovinu tortilly dej fazole, papriku a sýr a přelož.','Opeč na suché pánvi z obou stran.'],'mex rychle levne'),
+B('b108','Fajitas s hovězím','o',2,25,[['tort',240],['hovz',300],['papr',300],['cib',100],['zaks',80]],['Maso a zeleninu nakrájej na nudličky a prudce orestuj s kořením.','Podávej v tortillách se zakysanou smetanou.'],'mex pal'),
+B('b109','Mexická fazolová polévka','o',4,35,[['faz',800],['kuk',280],['pass',500],['cib',100],['papr',150],['zaks',100]],['Orestuj cibuli a papriku s kmínem.','Přidej fazole, kukuřici, passatu a vodu, vař 20 minut.','Podávej se zakysanou smetanou.'],'pol mex pal levne'),
+B('b110','Plněné papriky v rajské omáčce','o',4,70,[['papr',600],['mlmix',500],['ryze',100],['pass',700],['cib',80],['vejce',55],['bram',800]],['Maso smíchej s rýží, vejcem a cibulí a naplň papriky.','Duste je v rajské omáčce 45 minut.','Podávej s vařeným bramborem.'],'ceska'),
+B('b111','Masové kuličky v rajčatové omáčce','o',4,45,[['mlmix',500],['vejce',55],['strou',50],['pass',700],['test',320],['parm',30]],['Z masa, vejce a strouhanky vytvaruj kuličky a opeč.','Duste je v passatě 20 minut.','Podávej s těstovinami a parmazánem.'],'ital'),
+B('b112','Karbanátky s bramborovou kaší','o',4,40,[['mlvep',500],['vejce',55],['strou',60],['cib',80],['bram',1000],['mleko',150],['maslo',30],['olej',30]],['Maso smíchej s vejcem, cibulí a strouhankou, vytvaruj placky.','Opeč na oleji.','Brambory uvař a rozšťouchej s mlékem a máslem.'],'ceska'),
+B('b113','Sekaná s bramborem','o',6,80,[['mlmix',800],['vejce',110],['rohl',86],['mleko',100],['cib',100],['bram',1200]],['Rohlík namoč v mléce a smíchej s masem, vejci a cibulí.','Vytvaruj šišku a peč 50 minut na 180 °C.','Podávej s vařeným bramborem.'],'ceska','trouba'),
+B('b114','Pstruh na másle s bramborem','v',2,30,[['pstr',500],['maslo',30],['citr',40],['bram',500]],['Pstruha osol a opeč na másle z obou stran.','Zakápni citronem a podávej s bramborem.'],'fit'),
+B('b115','Rybí filé s rýží a mrkvovým salátem','v',2,25,[['tresk',300],['ryze',150],['mrk',250],['citr',20],['olej',15]],['Uvař rýži.','Rybu okořeň a opeč na oleji.','Mrkev nastrouhej a zakápni citronem.'],'fit levne'),
+B('b116','Losos s pečenou zeleninou','v',2,35,[['los',300],['cuk',250],['papr',200],['cib',80],['olej',15]],['Zeleninu nakrájej, pokapej olejem a peč 15 minut na 200 °C.','Přidej lososa a peč dalších 12 minut.'],'fit','trouba'),
+B('b117','Kuřecí salát Caesar','v',2,20,[['kure',300],['salat',250],['parm',30],['toast',50],['bjog',100],['citr',20],['olej',15]],['Kuře opeč a nakrájej.','Z toastu udělej krutony.','Jogurt smíchej s parmazánem, citronem a česnekem a přelij salát.'],'fit rychle'),
+B('b118','Řecký salát s balkánským sýrem','v',2,10,[['okur',300],['raj',300],['papr',150],['cib',50],['feta',150],['olej',20]],['Zeleninu nakrájej na kostky.','Přidej sýr, olej a oregano.'],'fit rychle'),
+B('b119','Těstovinový salát s tuňákem','v',2,20,[['test',160],['tun',160],['kuk',140],['raj',150],['bjog',100]],['Uvař a vychlaď těstoviny.','Smíchej s tuňákem, kukuřicí, rajčaty a jogurtem.'],'rychle levne'),
+B('b120','Čočkový salát s balkánským sýrem','v',2,30,[['cocz',160],['feta',100],['papr',150],['cib',50],['olej',15],['citr',20]],['Čočku uvař a vychlaď.','Přidej zeleninu, sýr, olej a citron.'],'fit'),
+B('b121','Kuskus s pečenou zeleninou a cizrnou','v',2,30,[['kusk',140],['cizr',240],['cuk',250],['papr',150],['olej',15]],['Zeleninu s cizrnou upeč na 200 °C 20 minut.','Kuskus zalij vroucí vodou a smíchej se zeleninou.'],'fit','trouba'),
+B('b122','Zeleninové kari s cizrnou a rýží','v',3,30,[['cizr',480],['kokm',200],['kvet',400],['spen',100],['cib',80],['ryze',200]],['Cibuli orestuj s kari a chilli.','Přidej květák, cizrnu a kokosové mléko, duste 15 minut.','Vmíchej špenát a podávej s rýží.'],'asie fit pal levne'),
+B('b123','Dýňové rizoto','v',3,40,[['ryze',240],['dyne',500],['cib',80],['parm',30],['maslo',20]],['Cibuli a dýni orestuj na másle.','Přidej rýži a postupně podlévej vývarem 18 minut.','Vmíchej parmazán.'],'ital'),
+B('b124','Pečené brambory s bylinkovým tvarohem','v',2,45,[['bram',800],['tvar',250],['olej',15],['cesn',5]],['Brambory rozpul, pokapej olejem a peč 35 minut na 200 °C.','Tvaroh smíchej s česnekem, pažitkou a solí.'],'ceska levne','trouba'),
+B('b125','Kroupové rizoto s houbami','v',3,45,[['kroup',250],['zamp',300],['cib',80],['mrk',100],['parm',30],['maslo',20]],['Cibuli, mrkev a houby orestuj na másle.','Přidej kroupy, zalij vývarem a duste 35 minut.','Vmíchej parmazán.'],'ceska levne'),
+B('b126','Tvarohové knedlíky s jahodami','o',3,30,[['tvar',500],['krup',100],['vejce',55],['mrazov',300],['maslo',30],['cukr',30]],['Tvaroh smíchej s krupicí a vejcem, nech 15 minut odpočinout.','Vytvaruj knedlíky a vař 8 minut.','Podávej s ovocem, máslem a cukrem.'],'ceska sladke'),
+B('b127','Palačinky s tvarohem','v',2,30,[['mouka',150],['mleko',350],['vejce',110],['tvar',250],['cukr',20],['olej',10]],['Z mouky, mléka a vajec udělej řídké těsto.','Usmaž tenké palačinky.','Naplň oslazeným tvarohem.'],'sladke ceska'),
+B('b128','Žemlovka s jablky','o',4,60,[['rohl',344],['jabl',600],['mleko',400],['vejce',110],['cukr',50],['tvar',250],['maslo',20]],['Rohlíky nakrájej a namoč v mléce s vejci.','Vrstvi s jablky a tvarohem, posyp skořicí.','Peč 40 minut na 180 °C.'],'ceska sladke','trouba'),
+B('b129','Rýžový nákyp s ovocem','o',4,50,[['ryze',250],['mleko',750],['vejce',110],['mrazov',300],['cukr',50],['maslo',20]],['Rýži uvař v mléce domoře.','Přimíchej žloutky a cukr, vmíchej sníh a vrstvi s ovocem.','Peč 25 minut na 180 °C.'],'ceska sladke','trouba'),
+B('b130','Kuřecí nudličky na smetaně s rýží','o',3,30,[['kure',450],['smet',200],['zamp',200],['cib',80],['ryze',240]],['Kuře nakrájej na nudličky a orestuj s cibulí.','Přidej žampiony a smetanu, povař 5 minut.','Podávej s rýží.'],'ceska'),
+B('b131','Hovězí burger s bramborami z trouby','o',2,40,[['hov',300],['rohl',172],['eidam',40],['salat',40],['raj',100],['bram',500],['olej',20]],['Brambory nakrájej na hranolky a peč 30 minut na 220 °C.','Z masa vytvaruj placky a opeč, dej na ně sýr.','Slož do pečiva se salátem a rajčetem.'],'','trouba'),
+B('b132','Kuře s rizi-bizi','v',3,50,[['steh',600],['ryze',240],['hrach',200],['maslo',20]],['Stehna okořeň a peč 40 minut na 200 °C.','Rýži uvař a smíchej s hráškem a máslem.'],'ceska','trouba'),
+B('b133','Krůtí plátky s brokolicí a bramborem','v',2,25,[['krut',300],['brok',300],['bram',500],['olej',10]],['Brambory a brokolici uvař.','Krůtí plátky okořeň a opeč.'],'fit'),
+B('b134','Vepřová panenka s pepřovou omáčkou','v',2,40,[['vep',400],['smsl',150],['bram',600],['olej',20]],['Brambory nakrájej a upeč v troubě.','Panenku opeč dorůžova.','Výpek zalij smetanou s drceným pepřem a povař.'],'','trouba'),
+B('b135','Hovězí steak s fazolkami','v',2,25,[['hovz',400],['fazl',300],['bram',400],['maslo',20]],['Steak opeč na rozpálené pánvi 3 minuty z každé strany.','Fazolky a brambory uvař a přelij máslem.'],'fit'),
+B('b136','Fazolový guláš','o',4,40,[['faz',800],['bram',500],['cib',150],['prot',70],['papr',150],['zito',160]],['Cibuli orestuj s paprikou a protlakem.','Přidej brambory a vodu, vař 15 minut.','Přidej fazole a vař dalších 10 minut.'],'levne pal'),
+B('b137','Salát z červené řepy s balkánským sýrem','v',2,15,[['cerv',400],['feta',100],['vlas',20],['olej',10],['zito',80]],['Uvařenou řepu nakrájej.','Přidej sýr, ořechy a olej.'],'fit rychle'),
+B('b138','Zapečený květák se sýrem','v',3,40,[['kvet',800],['vejce',110],['smet',200],['eidam',100],['bram',600]],['Květák povař 5 minut a dej do pekáče.','Zalij vejci se smetanou a posyp sýrem.','Zapékej 20 minut a podávej s bramborem.'],'ceska','trouba'),
+B('b139','Halušky se zelím a slaninou','o',3,40,[['bram',600],['mouka',250],['vejce',55],['kysz',400],['slan',100]],['Brambory nastrouhej a smíchej s moukou a vejcem.','Vař halušky ve vroucí vodě 3 minuty.','Smíchej s orestovanou slaninou a zelím.'],'ceska levne'),
+B('b140','Těstoviny s brokolicí a smetanou','v',2,20,[['test',200],['brok',300],['smet',150],['parm',30],['cesn',5]],['Uvař těstoviny s brokolicí.','Smetanu povař s česnekem a parmazánem a smíchej.'],'ital rychle'),
+B('b141','Ratatouille s kuskusem','v',3,45,[['lilek',300],['cuk',300],['papr',200],['raj',300],['cib',100],['olej',20],['kusk',200]],['Zeleninu nakrájej a postupně duste na oleji 30 minut s bylinkami.','Podávej s kuskusem.'],'fit'),
+B('b142','Rybí tacos','v',2,20,[['tort',240],['tresk',300],['zeli',150],['zaks',60],['citr',20]],['Rybu okořeň a opeč, rozdrob.','Zelí nakrájej nadrobno.','Plň tortilly rybou, zelím a smetanou s citronem.'],'mex rychle'),
+B('b143','Kuřecí stir-fry se zeleninou','v',2,20,[['kure',300],['mrazz',400],['soja',30],['olej',10],['ryze',150]],['Kuře prudce orestuj.','Přidej zeleninu a sójovou omáčku.','Podávej s rýží.'],'asie rychle fit'),
+B('b144','Hovězí vývar s játrovými knedlíčky','o',4,120,[['hovz',500],['mrk',200],['celer',150],['porek',100],['vajnud',100]],['Maso a zeleninu vař pomalu 2 hodiny.','Přeceď a podávej s nudlemi a masem.'],'pol ceska'),
+B('b145','Zeleninové lečo s klobásou a rýží','o',3,30,[['papr',400],['raj',300],['cib',100],['klob',200],['ryze',200]],['Orestuj cibuli a klobásu.','Přidej papriku a rajčata, duste 15 minut.','Podávej s rýží.'],'ceska levne'),
+B('b146','Kuskusový salát s kuřetem a okurkou','v',2,20,[['kusk',140],['kure',250],['okur',200],['raj',150],['olej',15],['citr',20]],['Kuskus zalij vroucí vodou.','Kuře opeč a nakrájej.','Vše smíchej s olejem a citronem.'],'fit rychle'),
+B('b147','Banán s arašídovým máslem','n',1,2,[['banan',120],['arasm',15]],['Banán nakrájej a namáčej v arašídovém másle.'],'rychle sladke'),
+B('b148','Hummus se zeleninou','n',1,5,[['hum',80],['mrk',100],['okur',100]],['Zeleninu nakrájej na hranolky a namáčej v hummusu.'],'rychle fit'),
+B('b149','Skyr s medem','n',1,2,[['skyr',150],['med',10]],['Skyr pokapej medem.'],'rychle fit'),
+B('b150','Domácí ovesné sušenky','n',8,30,[['oves',200],['banan',240],['rozin',60],['kokos',30]],['Rozmačkané banány smíchej s vločkami, rozinkami a kokosem.','Tvoř placičky a peč 15 minut na 180 °C.'],'sladke','trouba'),
+B('b151','Toast s avokádem','n',1,5,[['toast',50],['avo',75]],['Toast opeč a namaž rozmačkaným avokádem se solí.'],'rychle'),
+B('b152','Ovoce s jogurtem','n',1,3,[['bjog',150],['mrazov',100]],['Jogurt smíchej s ovocem.'],'rychle sladke levne'),
+B('b153','Vejce natvrdo se zeleninou','n',1,10,[['vejce',110],['papr',80],['okur',80]],['Vejce uvař natvrdo a podávej se zeleninou.'],'rychle fit'),
+B('b154','Rohlík s máslem a šunkou','n',1,3,[['rohl',43],['maslo',10],['sunka',30]],['Rohlík namaž máslem a dej šunku.'],'rychle ceska levne'),
+B('b155','Skyr s kakaem a banánem','n',1,2,[['skyr',200],['kakao',5],['banan',60]],['Skyr smíchej s kakaem a přidej banán.'],'fit rychle'),
+B('b156','Mandle a jablko','n',1,1,[['mand',25],['jabl',150]],['Jablko nakrájej a přidej hrst mandlí.'],'rychle fit'),
+B('b157','Makrelová pomazánka s chlebem','n',2,10,[['makr',120],['tvar',125],['cib',30],['zito',160]],['Makrelu zbav kůže a kostí a rozmačkej s tvarohem a cibulí.','Namaž na chléb.'],'rychle'),
+B('b158','Pomeranč a hořká čokoláda','n',1,1,[['pomer',200],['cokol',15]],['Pomeranč oloupej a dej si k němu kousek čokolády.'],'rychle sladke')];
+
+/* ---------- úložiště ---------- */
+const S={data:{},col:null,mode:'local',dirty:new Set()};
+try{S.data=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){S.data={}}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S.data))}catch(e){}};
+const q={},busy={};
+function push(k){if(!S.col||busy[k]||!(k in q))return;busy[k]=1;const v=q[k];delete q[k];
+  (v===null?S.col.doc(k).delete():S.col.doc(k).set(v)).then(()=>{if(S.mode!=='db')setSync('db')}).catch(()=>setSync('err')).finally(()=>{busy[k]=0;push(k)})}
+let NC={},CC={};
+function put(k,v){if(v===null)delete S.data[k];else S.data[k]=JSON.parse(JSON.stringify(v));S.dirty.add(k);saveLocal();q[k]=v===null?null:S.data[k];push(k);NC={};CC={}}
+const get=k=>S.data[k];
+function setSync(m){S.mode=m;$('#sync').textContent={db:'✓ Uloženo v účtu',local:'Ukládám jen v tomto zařízení',err:'Offline, uložím později',load:'Načítám…',phone:'✓ Uloženo v telefonu'}[m]}
+let started=false;
+function ready(){if(started)return;started=true;render();if(!prefs().done)openWiz(0,true)}
+function loadAkceJson(){fetch('akce.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.st){AK=d;try{localStorage.setItem('miska-akce',JSON.stringify(AK))}catch(e){}CC={};if(started)render()}}).catch(()=>{})}
+async function connect(){
+  if(typeof claude==='undefined'){setSync('phone');loadAkceJson();ready();if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});return}
+  setSync('load');
+  const to=setTimeout(()=>{if(!S.col){setSync('local');ready()}},10000);
+  try{
+    const db=await claude.use('db'),user=await claude.use('user');
+    if(!db||!user){clearTimeout(to);setSync('local');ready();return}
+    const id=await user.id();const col=db.collection('data/users/'+id);
+    const snap=await col.get();clearTimeout(to);
+    const remote={};snap.docs.forEach(d=>{if(d.exists)remote[d.id]=JSON.parse(JSON.stringify(d.data()))});
+    S.col=col;
+    db.doc('shop/akce').get().then(s=>{if(s.exists){AK=JSON.parse(JSON.stringify(s.data()));try{localStorage.setItem('miska-akce',JSON.stringify(AK))}catch(e){}CC={};if(started)render()}}).catch(()=>{});
+    if(!snap.docs.length&&snap.metadata&&snap.metadata.fromCache){setSync('db');ready();return}
+    if(!snap.docs.length){for(const k in S.data){q[k]=S.data[k];push(k)}}
+    else{const keep={};S.dirty.forEach(k=>{if(k in S.data)keep[k]=S.data[k]});S.data=Object.assign(remote,keep);S.dirty.forEach(k=>{q[k]=k in S.data?S.data[k]:null;push(k)});saveLocal()}
+    setSync('db');NC={};CC={};if(started)render();ready();
+  }catch(e){clearTimeout(to);setSync('local');ready()}
+}
+
+/* ---------- předvolby ---------- */
+const DEFP={done:false,store:'',ad:1,kid:0,meals:['s','o','v'],days:[0,1,2,3,4,5,6],diet:'none',al:[],dis:[],dg:[],eq:['trouba','mikro','mixer'],time:0,st:[],bud:1200,nob:false,pan:['olej','sul','cib','cesn','mouka','cukr'],cal:true,pr:{}};
+const prefs=()=>Object.assign({},DEFP,get('prefs')||{});
+const meta=()=>Object.assign({fav:{},rate:{},cooked:{}},get('meta')||{});
+const hh=P=>Math.max(1,(+P.ad||0)+.6*(+P.kid||0));
+function priceIn(id,st){const o=(prefs().pr||{})[id];if(o!=null&&o!=='')return +o;const a=akce(id,st);if(a)return +a[0];const m=(STORES.find(s=>s[0]===st)||[0,0,1])[2];return F[id]?Math.round(F[id].pr*m*10)/10:0}
+const price=id=>priceIn(id,prefs().store);
+
+/* ---------- data ---------- */
+function recipes(){const out={};BUILT.forEach(r=>out[r.id]=r);for(const k in S.data)if(k.startsWith('r_')){const r=S.data[k];if(r.del)delete out[r.id];else out[r.id]=r}return Object.values(out)}
+const recipe=id=>{const r=get('r_'+id);if(r)return r.del?null:r;return BUILT.find(b=>b.id===id)||null};
+function ingN(i){const f=i.f&&F[i.f];return f?{k:f.k,p:f.p,c:f.c,f:f.f}:{k:+i.k||0,p:+i.p||0,c:+i.c||0,f:+i.fa||0}}
+function nutri(r){if(NC[r.id])return NC[r.id];const t={k:0,p:0,c:0,f:0};(r.ings||[]).forEach(i=>{const n=ingN(i),m=(+i.g||0)/100;t.k+=n.k*m;t.p+=n.p*m;t.c+=n.c*m;t.f+=n.f*m});const s=Math.max(1,+r.serv||1);for(const x in t)t[x]/=s;return NC[r.id]=t}
+// cena jedné porce; pantry=true nepočítá suroviny, které mám doma
+function cost(r,pantry){const key=r.id+(pantry?'p':'');if(CC[key]!=null)return CC[key];const pan=pantry?new Set(prefs().pan):null;let c=0;
+  (r.ings||[]).forEach(i=>{if(i.f&&pan&&pan.has(i.f))return;c+=(+i.g||0)*(i.f&&F[i.f]?price(i.f):(+i.pr||0))/1000});return CC[key]=c/Math.max(1,+r.serv||1)}
+const flags=r=>(r.ings||[]).map(i=>i.f&&F[i.f]?F[i.f].fl:'').join('');
+function allowed(r,P,M){
+  const fl=flags(r),x=(DIETX[P.diet]||'')+(P.al||[]).join('');
+  for(const ch of x)if(fl.includes(ch))return false;
+  if((P.dis||[]).length&&(r.ings||[]).some(i=>i.f&&P.dis.includes(i.f)))return false;
+  for(const g of P.dg||[]){const G=DISG.find(x=>x[0]===g);if(!G)continue;
+    if(G[2]){if((r.ings||[]).some(i=>i.f&&G[2].includes(i.f)))return false}
+    else if(g==='pal'&&(r.tg||[]).includes('pal'))return false;
+    else if(g==='sla'&&(r.cat==='o'||r.cat==='v')&&(r.tg||[]).includes('sladke'))return false;
+    else if(g==='pol'&&(r.tg||[]).includes('pol'))return false}
+  if(P.diet==='lowcarb'&&nutri(r).c>30)return false;
+  if((r.eq||[]).some(e=>!(P.eq||[]).includes(e)))return false;
+  if(+P.time&&+r.time>+P.time)return false;
+  if((M||meta()).rate[r.id]===-1)return false;
+  return true}
+function dietBadges(r){const fl=flags(r),b=[];if(!/[mr]/.test(fl))b.push(/[deh]/.test(fl)?'Vegetariánské':'Veganské');if(!fl.includes('g'))b.push('Bez lepku');if(!fl.includes('d'))b.push('Bez laktózy');return b}
+const goals=()=>Object.assign({k:2200,p:140,c:240,f:70},(get('settings')||{}).goals);
+const SHARE={s:.25,o:.35,v:.3,n:.1};
+const gfrac=meals=>Math.min(1,meals.reduce((a,s)=>a+(SHARE[s]||0),0))||1;
+const goalsFor=meals=>{const G=goals(),k=gfrac(meals);return{k:G.k*k,p:G.p*k,c:G.c*k,f:G.f*k}};
+function monday(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let cur=monday(new Date());
+const wk=()=>ymd(cur);
+const plan=()=>get('w_'+wk())||{items:[]};
+const savePlan=p=>put('w_'+wk(),p);
+function tot(items){const t={k:0,p:0,c:0,f:0};items.forEach(i=>{const r=recipe(i.r);if(!r)return;const n=nutri(r);for(const x in t)t[x]+=n[x]*i.q});return t}
+function itemsCost(items,H){let c=0;items.forEach(i=>{const r=recipe(i.r);if(r)c+=cost(r,true)*i.q*H});return c}
+const dayItems=(p,d)=>p.items.filter(i=>i.d===d);
+const slotOk=(r,s)=>s==='o'||s==='v'?r.cat==='o'||r.cat==='v':r.cat===s;
+
+/* ---------- UI pomocníci ---------- */
+let tab='plan',undoFn=null,tt;
+function toast(m,u){$('#tmsg').textContent=m;undoFn=u||null;$('#tundo').hidden=!u;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,5000)}
+function openSheet(h){$('#sheet').innerHTML=h;$('#ov').hidden=false;$('#sheet').scrollTop=0}
+function closeSheet(){ed=null;ck=null;$('#ov').hidden=true;$('#sheet').innerHTML=''}
+const bar=(v,g)=>{const r=g?v/g:0;const cl=r>1.07?'over':r>=.93?'ok':'';return `<div class="bar"><i class="${cl}" style="width:${Math.min(100,r*100).toFixed(1)}%"></i></div>`};
+const bbar=(v,g)=>{const r=g?v/g:0;return `<div class="bar"><i class="${r>1.02?'over':'ok'}" style="width:${Math.min(100,r*100).toFixed(1)}%"></i></div>`};
+const dot=c=>`<span class="dot c-${c}">${RCAT[c][0]}</span>`;
+const porce=n=>n===1?'porce':(n<5?'porce':'porcí');
+function wkLabel(){const e=new Date(cur);e.setDate(e.getDate()+6);const t=monday(new Date());const s=`${cur.getDate()}. ${cur.getMonth()+1}. – ${e.getDate()}. ${e.getMonth()+1}.`;return (+cur===+t?'Tento týden · ':'')+s}
+const X='<button class="x" data-act="close" aria-label="Zavřít">×</button>';
+
+/* ---------- Plán ---------- */
+function renderPlan(){
+  const p=plan(),P=prefs(),G=goalsFor(P.meals),H=hh(P),today=ymd(new Date());
+  let sum={k:0,p:0,c:0,f:0},nd=0;
+  const wc=itemsCost(p.items,H);
+  const days=DAYS.map((dn,d)=>{
+    const date=new Date(cur);date.setDate(date.getDate()+d);
+    const it=dayItems(p,d),t=tot(it);if(it.length){nd++;for(const x in sum)sum[x]+=t[x]}
+    const dh=`<h3>${dn}<small>${date.getDate()}. ${date.getMonth()+1}.</small></h3>`;
+    if(!it.length&&!P.days.includes(d))return `<article class="day off${ymd(date)===today?' today':''}"><div class="dh">${dh}<button class="btn ghost sm" data-act="pick" data-d="${d}" data-s="${P.meals.includes('o')?'o':P.meals[0]||'o'}">+ Přidat jídlo</button></div><p class="note" style="margin:4px 0 0">V tento den nevaříš.</p></article>`;
+    const slots=SLOTS.filter(([s])=>P.meals.includes(s)||it.some(x=>x.s===s)).map(([s,sn])=>{const li=p.items.map((x,ix)=>({...x,ix})).filter(x=>x.d===d&&x.s===s);
+      return `<div class="slot"><b>${sn}</b>${li.map(x=>{const r=recipe(x.r);if(!r)return '';const n=nutri(r);return `<div class="it"><button class="nm" data-act="view" data-r="${esc(x.r)}">${esc(r.name)}<small>${fmt(n.k*x.q)} kcal · B ${fmt(n.p*x.q)} g · ~${kc(cost(r,true)*x.q*H)}</small></button>${P.cal?`<div class="st"><button data-act="q" data-i="${x.ix}" data-d="-0.5" aria-label="Méně">−</button><span>${String(x.q).replace('.',',')}×</span><button data-act="q" data-i="${x.ix}" data-d="0.5" aria-label="Více">+</button></div>`:''}<button class="x" data-act="swap" data-i="${x.ix}" aria-label="Vyměnit za jiné jídlo" title="Vyměnit">⟳</button><button class="x" data-act="rm" data-i="${x.ix}" aria-label="Odebrat">×</button></div>`}).join('')}<button class="add" data-act="pick" data-d="${d}" data-s="${s}">+ Přidat</button></div>`}).join('');
+    const right=P.cal?`<div class="kc">${fmt(t.k)} <small>/ ${fmt(G.k)} kcal</small></div>`:`<div class="kcp">~${kc(itemsCost(it,H))}</div>`;
+    return `<article class="day${ymd(date)===today?' today':''}"><div class="dh">${dh}${right}</div>${P.cal?`${bar(t.k,G.k)}
+    <div class="mac"><div>Bílkoviny ${fmt(t.p)}/${fmt(G.p)} g${bar(t.p,G.p)}</div><div>Sacharidy ${fmt(t.c)}/${fmt(G.c)} g${bar(t.c,G.c)}</div><div>Tuky ${fmt(t.f)}/${fmt(G.f)} g${bar(t.f,G.f)}</div></div><div class="note" style="margin-top:4px">Za den ~${kc(itemsCost(it,H))} · kalorie na 1 osobu</div>`:''}${slots}</article>`}).join('');
+  const a=x=>nd?fmt(sum[x]/nd):'–';
+  const bud=P.nob?'':`<div class="bud"><div class="dh"><b>Nákup na týden</b><span class="${wc>P.bud*1.02?'over-t':'ok-t'}"><b>~${kc(wc)}</b> z ${kc(P.bud)}</span></div>${bbar(wc,P.bud)}<div class="note">${wc>P.bud*1.02?`O ${kc(wc-P.bud)} přes rozpočet. Zkus vyměnit dražší jídla (⟳).`:`Zbývá ${kc(Math.max(0,P.bud-wc))}.`} Ceny jsou orientační, bez surovin, které máš doma.</div></div>`;
+  const fr=gfrac(P.meals),cal=P.cal?`${fr<1?`<p class="note" style="margin:0 0 6px">Kalorický cíl je přepočtený na plánovaná jídla (${Math.round(fr*100)} % denního příjmu).</p>`:''}<div class="sum"><div><b>${a('k')}</b><span>kcal denně z ${fmt(G.k)}</span></div><div><b>${a('p')} g</b><span>bílkoviny z ${fmt(G.p)}</span></div><div><b>${a('c')} g</b><span>sacharidy z ${fmt(G.c)}</span></div><div><b>${a('f')} g</b><span>tuky z ${fmt(G.f)}</span></div></div>`:'';
+  return `${bud}${cal}<div class="tools"><button class="btn" data-act="gen">Naplánovat týden</button><button class="btn ghost" data-act="clear">Vyčistit týden</button></div>${p.items.length?'':'<p class="empty">Tento týden je zatím prázdný. Klepni na „Naplánovat týden“ a Miska ho vyplní podle tvých předvoleb.</p>'}${days}`}
+
+function pickSheet(d,s,all){
+  const P=prefs(),M=meta();
+  const R=recipes().filter(r=>all||(slotOk(r,s)&&allowed(r,P,M))).sort((a,b)=>(M.fav[b.id]?1:0)-(M.fav[a.id]?1:0)||a.name.localeCompare(b.name,'cs'));
+  openSheet(`<div class="shd"><h2>${DAYS[d]} · ${RCAT[s]}</h2>${X}</div>
+  <div class="chips">${SLOTS.map(([c,n])=>`<button class="chip${c===s?' on':''}" data-act="pickslot" data-d="${d}" data-s="${c}">${n}</button>`).join('')}</div>
+  <div class="tools"><input id="pq" placeholder="Hledat recept" autocomplete="off"><button class="btn ghost sm" data-act="pickall" data-d="${d}" data-s="${s}" data-all="${all?0:1}">${all?'Jen vhodné':'Všechny recepty'}</button></div>
+  <div id="pl">${R.map(r=>`<button class="rc" data-act="addp" data-d="${d}" data-s="${s}" data-r="${esc(r.id)}" data-n="${esc(r.name.toLowerCase())}">${dot(r.cat)}<span><b>${M.fav[r.id]?'♥ ':''}${esc(r.name)}</b><small>${fmt(nutri(r).k)} kcal · ${+r.time||'?'} min · ~${kc(cost(r,true))} na porci</small></span></button>`).join('')||'<p class="empty">Žádný vhodný recept. Zkus „Všechny recepty“.</p>'}</div>`);
+}
+
+/* generátor */
+function wpick(pool,wf){const w=pool.map(wf);let x=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){x-=w[i];if(x<=0)return pool[i]}return pool[pool.length-1]}
+function weighter(P,M,used,weekF){return r=>{let w=1/(1+6*(used[r.id]||0)**2);if(M.fav[r.id])w*=2.2;if(M.rate[r.id]===1)w*=1.5;
+  if((r.tg||[]).some(t=>P.st.includes(t)))w*=1.8;
+  const fs=(r.ings||[]).map(i=>i.f).filter(Boolean);
+  if(fs.some(f=>P.pan.includes(f)&&f!=='sul'&&f!=='olej'))w*=1.25;
+  if(P.store&&fs.some(f=>akce(f,P.store)))w*=1.4;
+  if(fs.filter(f=>weekF.has(f)&&f!=='sul'&&f!=='olej').length>=2)w*=1.3;
+  if(P.diet==='protein'){const n=nutri(r);w*=1+Math.min(1,n.p*4/Math.max(1,n.k)*3)}
+  return w}}
+function genDay(fixed,slots,ctx){
+  const {P,G,H,dayBud,pools,wf,used}=ctx;let best=null,bs=1e9;
+  const score=it=>{let s=0;if(P.cal){const t=tot(it);s+=Math.abs(t.k-G.k)/G.k*3+Math.abs(t.p-G.p)/G.p+Math.abs(t.c-G.c)/G.c*.5+Math.abs(t.f-G.f)/G.f*.5}
+    if(dayBud){const c=itemsCost(it,H);s+=Math.min(3,Math.max(0,c-dayBud)/dayBud*3)+c/dayBud*.3}
+    it.forEach(x=>{s+=(used[x.r]||0)*1.5});return s};
+  for(let a=0;a<50;a++){
+    const it=fixed.map(x=>({...x})),fx=it.length,dayU=new Set(it.map(x=>x.r));
+    for(const s of slots){let pool=pools[s].filter(r=>!dayU.has(r.id)&&(used[r.id]||0)<1);if(!pool.length)pool=pools[s].filter(r=>!dayU.has(r.id)&&(used[r.id]||0)<2);if(!pool.length)pool=pools[s].filter(r=>!dayU.has(r.id));if(!pool.length)continue;
+      const pk=wpick(pool,wf);it.push({d:0,s,r:pk.id,q:1});dayU.add(pk.id)}
+    const nu=it.slice(fx);
+    if(P.cal)for(let k=0;k<25;k++){let imp=false;for(const x of nu)for(const dq of [.5,-.5]){const nq=x.q+dq;if(nq<.5||nq>3)continue;const e0=score(it),o=x.q;x.q=nq;if(score(it)<e0-1e-9)imp=true;else x.q=o}if(!imp)break}
+    const sc=score(it)+Math.random()*.05;if(sc<bs){bs=sc;best=it}
+  }
+  return best||fixed;
+}
+function generate(mode,days,meals){
+  const P=prefs(),M=meta(),p=plan(),old=JSON.parse(JSON.stringify(p)),G=goalsFor(meals),H=hh(P),used={},weekF=new Set();
+  const keep=mode==='fill'?p.items.slice():p.items.filter(i=>!days.includes(i.d));
+  keep.forEach(i=>{used[i.r]=(used[i.r]||0)+1;const r=recipe(i.r);if(r)(r.ings||[]).forEach(g=>g.f&&weekF.add(g.f))});
+  const pools={};SLOTS.forEach(([s])=>pools[s]=recipes().filter(r=>slotOk(r,s)&&allowed(r,P,M)));
+  const missing=meals.filter(s=>!pools[s].length);
+  const restCost=itemsCost(keep.filter(i=>!days.includes(i.d)),H);
+  const dayBud=P.nob?0:Math.max(1,(P.bud-restCost))/Math.max(1,days.length);
+  const wf=weighter(P,M,used,weekF);
+  const out=keep.filter(i=>!days.includes(i.d));
+  for(const d of days){const fixed=keep.filter(i=>i.d===d).map(i=>({...i}));const have=new Set(fixed.map(i=>i.s));
+    const slots=meals.filter(s=>!have.has(s));
+    const res=slots.length?genDay(fixed,slots,{P,G,H,dayBud,pools,wf,used}):fixed;
+    res.forEach((i,ix)=>{i.d=d;if(ix>=fixed.length){used[i.r]=(used[i.r]||0)+1;const r=recipe(i.r);if(r)(r.ings||[]).forEach(g=>g.f&&weekF.add(g.f))}});out.push(...res)}
+  savePlan({items:out});render();
+  const wc=itemsCost(out,H);
+  toast(missing.length?`Pro ${missing.map(s=>RCAT[s].toLowerCase()).join(', ')} nemám vhodný recept`:`Týden je naplánovaný · ~${kc(wc)}`+(!P.nob&&wc>P.bud*1.02?' (přes rozpočet)':''),()=>{savePlan(old);render()});
+}
+function swap(ix){
+  const P=prefs(),M=meta(),p=plan(),x=p.items[ix];if(!x)return;const old=JSON.parse(JSON.stringify(p));
+  const used={};p.items.forEach(i=>used[i.r]=(used[i.r]||0)+1);
+  const pool=recipes().filter(r=>slotOk(r,x.s)&&allowed(r,P,M)&&r.id!==x.r&&!p.items.some(y=>y.d===x.d&&y.r===r.id));
+  if(!pool.length){toast('Nemám jiný vhodný recept');return}
+  const pk=wpick(pool,weighter(P,M,used,new Set()));x.r=pk.id;if(!P.cal)x.q=1;savePlan(p);render();toast('Vyměněno: '+pk.name,()=>{savePlan(old);render()})}
+let gsel=null;
+function genSheet(){const P=prefs();if(!gsel)gsel={days:P.days.slice(),meals:P.meals.slice()};
+  openSheet(`<div class="shd"><h2>Naplánovat týden</h2>${X}</div>
+  <p class="note" style="margin:6px 0">Které dny?</p><div class="days7">${DSH.map((n,i)=>`<button class="opt${gsel.days.includes(i)?' on':''}" data-act="gday" data-i="${i}" aria-pressed="${gsel.days.includes(i)}">${n}</button>`).join('')}</div>
+  <p class="note" style="margin:6px 0">Která jídla?</p><div class="opts">${SLOTS.map(([s,n])=>`<button class="opt${gsel.meals.includes(s)?' on':''}" data-act="gmeal" data-s="${s}" aria-pressed="${gsel.meals.includes(s)}">${n}</button>`).join('')}</div>
+  <p class="note" style="margin-top:12px">Vybírám podle tvé diety, alergií a chutí${P.nob?'':`, rozpočet ${kc(P.bud)} na týden`}${P.cal?`, cíl ${fmt(goalsFor(gsel.meals).k)} kcal na osobu za vybraná jídla`:''}. Vaříš pro ${String(hh(P)).replace('.',',')} ${porce(Math.ceil(hh(P)))}.</p>
+  <div class="btns" style="margin-top:14px"><button class="btn" data-act="go" data-m="fill">Doplnit prázdná místa</button><button class="btn alt" data-act="go" data-m="all">Naplánovat znovu</button></div>`)}
+
+/* ---------- Recepty ---------- */
+let rq='',rcat='',rmine=true;
+function renderRecipes(){
+  const P=prefs(),M=meta();
+  const R=recipes().filter(r=>(rcat==='fav'?M.fav[r.id]:(!rcat||r.cat===rcat))&&(!rmine||allowed(r,P,M))&&r.name.toLowerCase().includes(rq.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name,'cs'));
+  return `<div class="tools"><input id="rq" placeholder="Hledat recept" value="${esc(rq)}" autocomplete="off"><button class="btn" data-act="new">+ Nový recept</button></div>
+  <div class="chips">${[['','Vše'],['fav','♥ Oblíbené'],...Object.entries(RCAT)].map(([c,n])=>`<button class="chip${rcat===c?' on':''}" data-act="rcat" data-c="${c}">${n}</button>`).join('')}<button class="chip${rmine?' on':''}" data-act="rmine">Jen pro mě</button></div>
+  <div id="rl">${R.map(r=>{const n=nutri(r);return `<button class="rc" data-act="view" data-r="${esc(r.id)}">${dot(r.cat)}<span><b>${M.fav[r.id]?'♥ ':''}${esc(r.name)}</b><small>${fmt(n.k)} kcal · B ${fmt(n.p)} g · ${+r.time||'?'} min · ~${kc(cost(r))}/porce${(r.ings||[]).some(i=>i.f&&akce(i.f))?' · <span class="ak-t">akce</span>':''}</small></span></button>`}).join('')||`<p class="empty">Nic nenalezeno.${rmine?' Vypni „Jen pro mě“ nebo':''} zkus jiné slovo či přidej vlastní recept.</p>`}</div>
+  <p class="note">${R.length} receptů${rmine?' odpovídá tvým předvolbám':''}.</p>`}
+function amount(i){const f=i.f&&F[i.f];const g=+i.g||0;let s=g>=1000?(g/1000).toLocaleString('cs-CZ',{maximumFractionDigits:2})+' kg':fmt(g)+' g';if(f&&f.pc)s+=` (≈ ${(g/f.pc).toLocaleString('cs-CZ',{maximumFractionDigits:1})} ks)`;return s}
+let vs=null;
+function viewSheet(id,people){
+  const r=recipe(id);if(!r)return;const n=nutri(r),P=prefs(),M=meta();
+  vs=people||Math.max(1,Math.round(hh(P)));const k=vs/Math.max(1,+r.serv||1);
+  const tags=[...(r.tg||[]).map(t=>(STYLES.find(s=>s[0]===t)||[])[1]).filter(Boolean).map(t=>`<span class="tag">${t}</span>`),...dietBadges(r).map(t=>`<span class="tag g">${t}</span>`),...(r.eq||[]).map(e=>`<span class="tag">${(EQUIP.find(x=>x[0]===e)||[0,e])[1]}</span>`)].join('');
+  const fit=allowed(r,P,M);
+  openSheet(`<div class="shd">${dot(r.cat)}${X}</div><h2>${esc(r.name)}</h2>
+  <div class="note">${RCAT[r.cat]} · ${+r.time||'?'} min · ~${kc(cost(r))} na porci${M.cooked[r.id]?` · uvařeno ${M.cooked[r.id]}×`:''}</div>
+  <div style="margin-top:6px">${tags}</div>${fit?'':'<p class="note over-t">Tento recept neodpovídá tvým předvolbám (dieta, alergie, vybavení nebo čas).</p>'}
+  <div class="nut"><div><b>${fmt(n.k)}</b><span>kcal</span></div><div><b>${fmt(n.p)} g</b><span>bílkoviny</span></div><div><b>${fmt(n.c)} g</b><span>sacharidy</span></div><div><b>${fmt(n.f)} g</b><span>tuky</span></div></div>
+  <div class="btns" style="margin-bottom:10px"><button class="btn sm${M.fav[r.id]?'':' ghost'}" data-act="fav" data-r="${esc(r.id)}" aria-pressed="${!!M.fav[r.id]}">♥ Oblíbené</button><button class="btn sm${M.rate[r.id]===1?'':' ghost'}" data-act="rate" data-v="1" data-r="${esc(r.id)}">👍 Chutná</button><button class="btn sm${M.rate[r.id]===-1?'':' ghost'}" data-act="rate" data-v="-1" data-r="${esc(r.id)}">👎 Nechci</button></div>
+  <div class="dh"><h3>Suroviny</h3><div class="st"><button data-act="vs" data-d="-1" data-r="${esc(r.id)}" aria-label="Méně porcí">−</button><span>${vs} ${porce(vs)}</span><button data-act="vs" data-d="1" data-r="${esc(r.id)}" aria-label="Více porcí">+</button></div></div>
+  ${(r.ings||[]).map(i=>`<div class="ing"><span>${esc(i.f&&F[i.f]?F[i.f].n:i.n)}${i.f&&P.pan.includes(i.f)?' <span class="tag g">doma</span>':i.f?akTag(i.f):''}</span><em>${amount({f:i.f,g:(+i.g||0)*k})}</em></div>`).join('')}
+  ${(r.steps||[]).length?`<h3 style="margin-top:14px">Postup</h3><ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><button class="btn" style="width:100%" data-act="cook" data-r="${esc(r.id)}">Vařit krok po kroku</button>`:''}
+  <h3 style="margin-top:16px">Přidat do plánu</h3><div class="g2" style="margin:8px 0"><select id="ad">${DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select><select id="as">${SLOTS.map(([s,n])=>`<option value="${s}"${(r.cat===s)?' selected':''}>${n}</option>`).join('')}</select></div>
+  <div class="btns"><button class="btn" data-act="addv" data-r="${esc(r.id)}">Přidat</button><button class="btn alt" data-act="edit" data-r="${esc(r.id)}">Upravit</button><button class="btn ghost" data-act="del" data-r="${esc(r.id)}">Smazat</button></div>`);
+}
+let ck=null;
+function cookSheet(){const r=recipe(ck.id);if(!r)return;const st=r.steps||[],i=ck.i,last=i>=st.length-1;
+  openSheet(`<div class="shd"><span class="note">Krok ${i+1} z ${st.length} · ${esc(r.name)}</span>${X}</div>
+  <div class="bar"><i class="ok" style="width:${((i+1)/st.length*100).toFixed(0)}%"></i></div>
+  <p class="cook">${esc(st[i])}</p>
+  <div class="btns"><button class="btn ghost" style="flex:1" data-act="cstep" data-d="-1"${i?'':' disabled'}>‹ Zpět</button>${last?`<button class="btn" style="flex:2" data-act="cdone">Uvařeno ✓</button>`:`<button class="btn" style="flex:2" data-act="cstep" data-d="1">Další krok ›</button>`}</div>`)}
+let ed=null;
+function editSheet(id){
+  const r=id?recipe(id):null;
+  ed=r?JSON.parse(JSON.stringify(r)):{id:'u'+Date.now().toString(36),name:'',cat:'o',serv:2,time:20,ings:[{f:'',g:100}],steps:[],tg:[],eq:[]};
+  ed.tg=ed.tg||[];ed.eq=ed.eq||[];
+  ed.ings=ed.ings.map(i=>({...i,n:i.f&&F[i.f]?F[i.f].n:(i.n||'')}));
+  drawEd();
+}
+function drawEd(){
+  openSheet(`<div class="shd"><h2>${recipe(ed.id)?'Upravit recept':'Nový recept'}</h2>${X}</div>
+  <label class="f">Název<input id="en" value="${esc(ed.name)}" placeholder="Např. Kuře na paprice"></label>
+  <div class="g2" style="margin-top:8px"><label class="f">Jídlo<select id="ec">${Object.entries(RCAT).map(([c,n])=>`<option value="${c}"${ed.cat===c?' selected':''}>${n}</option>`).join('')}</select></label>
+  <label class="f">Počet porcí<input id="es" type="number" min="1" inputmode="numeric" value="${+ed.serv||1}"></label><label class="f">Čas (min)<input id="et" type="number" min="0" inputmode="numeric" value="${+ed.time||0}"></label></div>
+  <h3 style="margin:14px 0 6px">Suroviny (gramy na celý recept)</h3><datalist id="fl">${FOODS.map(a=>`<option value="${esc(a[1])}">`).join('')}</datalist>
+  <div id="eings">${ed.ings.map((i,ix)=>{const known=FN[(i.n||'').toLowerCase()];return `<div class="er"><input list="fl" data-e="n" data-i="${ix}" value="${esc(i.n)}" placeholder="Surovina"><input type="number" inputmode="decimal" data-e="g" data-i="${ix}" value="${+i.g||''}" placeholder="g"><button class="x" data-act="erm" data-i="${ix}" aria-label="Odebrat">×</button>
+  ${!known&&i.n?`<div class="cust">${[['k','kcal'],['p','bílk.'],['c','sach.'],['fa','tuky'],['pr','Kč/kg']].map(([k,l])=>`<label>${l}${k==='pr'?'':'/100 g'}<input type="number" inputmode="decimal" data-e="${k}" data-i="${ix}" value="${i[k]??''}"></label>`).join('')}</div>`:''}</div>`}).join('')}</div>
+  <button class="add" data-act="eadd">+ Přidat surovinu</button><p class="note">Vyber surovinu ze seznamu a hodnoty i cena se dopočítají samy. U vlastní suroviny vyplň hodnoty na 100 g z obalu a cenu za kilo.</p>
+  <label class="f" style="margin-top:10px">Postup (každý krok na nový řádek)<textarea id="ep">${esc((ed.steps||[]).join('\n'))}</textarea></label>
+  <p class="note" style="margin:10px 0 4px">Styl</p><div class="chips wrap">${STYLES.map(([k,n])=>`<button class="chip${ed.tg.includes(k)?' on':''}" data-act="etg" data-k="${k}">${n}</button>`).join('')}</div>
+  <p class="note" style="margin:4px 0">Potřebuje vybavení</p><div class="chips wrap">${EQUIP.map(([k,n])=>`<button class="chip${ed.eq.includes(k)?' on':''}" data-act="eeq" data-k="${k}">${n}</button>`).join('')}</div>
+  <div class="nut" id="eprev"></div>
+  <div class="btns"><button class="btn" data-act="esave">Uložit recept</button><button class="btn ghost" data-act="close">Zrušit</button></div>`);
+  prevEd();
+}
+function edRecipe(){return{id:ed.id,name:ed.name.trim()||'Bez názvu',cat:ed.cat,serv:Math.max(1,+ed.serv||1),time:+ed.time||0,tg:ed.tg,eq:ed.eq,
+  ings:ed.ings.filter(i=>i.n&&+i.g>0).map(i=>{const f=FN[i.n.toLowerCase()];return f?{f,g:+i.g}:{n:i.n.trim(),g:+i.g,k:+i.k||0,p:+i.p||0,c:+i.c||0,fa:+i.fa||0,pr:+i.pr||0}}),
+  steps:(ed.steps||[]).filter(s=>s.trim())}}
+function prevEd(){const el=$('#eprev');if(!el)return;const r=edRecipe();delete NC[r.id];delete CC[r.id];const n=nutri(r),c=cost(r);delete NC[r.id];delete CC[r.id];el.innerHTML=`<div><b>${fmt(n.k)}</b><span>kcal/porce</span></div><div><b>${fmt(n.p)} g</b><span>bílkoviny</span></div><div><b>${fmt(n.c)} g</b><span>sacharidy</span></div><div><b>${kc(c)}</b><span>na porci</span></div>`}
+
+/* ---------- Nákup ---------- */
+function shopItems(){
+  const H=hh(prefs()),m={};plan().items.forEach(x=>{const r=recipe(x.r);if(!r)return;const k=x.q*H/Math.max(1,+r.serv||1);
+    (r.ings||[]).forEach(i=>{const f=i.f&&F[i.f];const key=f?f.id:'c:'+(i.n||'').toLowerCase();if(!m[key])m[key]={key,n:f?f.n:i.n,cat:f?f.cat:'x',g:0,f:i.f,pr:f?price(f.id):(+i.pr||0)};m[key].g+=(+i.g||0)*k})});
+  return Object.values(m).map(i=>({...i,g:Math.ceil(i.g/5)*5,kc:Math.ceil(i.g/5)*5*i.pr/1000}))}
+function renderShop(){
+  const P=prefs(),sd=get('s_'+wk())||{ck:{},ex:[]},all=shopItems(),pan=new Set(P.pan);
+  const it=all.filter(i=>!(i.f&&pan.has(i.f))),home=all.filter(i=>i.f&&pan.has(i.f));
+  const total=it.reduce((a,i)=>a+i.kc,0),left=it.filter(i=>!sd.ck[i.key]).reduce((a,i)=>a+i.kc,0);
+  const groups=Object.keys(CATS).map(c=>{const li=it.filter(i=>i.cat===c).sort((a,b)=>a.n.localeCompare(b.n,'cs'));if(!li.length)return '';
+    return `<div class="grp"><h3>${CATS[c]}</h3>${li.map(i=>{const k=!!sd.ck[i.key];return `<label class="chk${k?' done':''}"><input type="checkbox" data-act="ck" data-k="${esc(i.key)}"${k?' checked':''} aria-label="Koupeno: ${esc(i.n)}"><span>${esc(i.n)}${i.f?akTag(i.f):''}<br><em>${amount({f:i.f,g:i.g})}${i.f&&akce(i.f)?` · ${esc(akce(i.f)[1])}`:''}</em></span><span class="cz">${i.pr?'~'+kc(i.kc):''}</span>${i.f?`<button class="pz" data-act="pan" data-f="${i.f}" aria-label="Mám doma pořád" title="Mám doma pořád">🏠</button>`:''}</label>`}).join('')}</div>`}).join('');
+  const ex=(sd.ex||[]).map((e,ix)=>`<div class="chk${e.ck?' done':''}"><input type="checkbox" data-act="exck" data-i="${ix}"${e.ck?' checked':''} aria-label="Koupeno"><span>${esc(e.t)}</span><button class="x" data-act="exrm" data-i="${ix}" aria-label="Odebrat">×</button></div>`).join('');
+  const hm=home.length?`<div class="grp"><h3>Mám doma</h3><p class="note" style="margin:0 0 4px">Tyhle suroviny nepočítám do nákupu ani do ceny.</p>${home.map(i=>`<div class="chk done"><span>${esc(i.n)} · ${amount({f:i.f,g:i.g})}</span><button class="btn ghost sm" data-act="pan" data-f="${i.f}">Koupit</button></div>`).join('')}</div>`:'';
+  const cmp=it.length?STORES.map(([k,n])=>[n,it.reduce((a,i)=>a+i.g*(i.f?priceIn(i.f,k):i.pr)/1000,0),k]).sort((a,b)=>a[1]-b[1]):[];
+  const AL=P.store&&AK&&AK.st&&AK.st[P.store]?Object.entries(AK.st[P.store]).filter(([f])=>F[f]).sort((a,b)=>F[a[0]].n.localeCompare(F[b[0]].n,'cs')):[];
+  const inList=new Set(it.map(i=>i.f));
+  const akc=P.store?`<details class="bud"><summary><b>V akci ${storeIn(P.store)}</b> <span class="note">(${AL.length} surovin${AK&&AK.upd?`, letáky z ${esc(AK.upd)}`:''})</span></summary>${AL.length?AL.map(([f,a])=>`<div class="ing"><span>${esc(a[1])}${inList.has(f)?' <span class="tag g">v seznamu</span>':''}<br><small class="note">${a[3]?'platí do '+esc(a[3]):''}</small></span><em>${fmt(a[0])} Kč/kg${a[2]?` (${a[2]} %)`:''}</em></div>`).join(''):'<p class="note">Pro tento obchod teď nemám žádné akce na suroviny z receptů.</p>'}<p class="note">Akce jsou z letáků na kupi.cz, ceny se mohou lišit podle pobočky a některé platí jen s věrnostní kartou.</p></details>`:'';
+  const storeChips=`<div class="chips">${STORES.map(([k,n])=>`<button class="chip${P.store===k?' on':''}" data-act="setstore" data-v="${k}">${n}</button>`).join('')}<button class="chip${P.store?'':' on'}" data-act="setstore" data-v="">Jakýkoli</button></div>`;
+  return `${storeChips}${it.length?`<div class="bud"><div class="dh"><b>Nákup${P.store?' '+storeIn(P.store):''}</b><span><b>~${kc(total)}</b>${P.nob?'':` z ${kc(P.bud)}`}</span></div>${P.nob?'':bbar(total,P.bud)}<div class="note">Zbývá koupit za ~${kc(left)}. Ceny jsou orientační, upravíš je v záložce Já.</div>${cmp.length?`<div class="note" style="margin-top:6px">Stejný nákup jinde: ${cmp.map(([n,v,k])=>`${k===P.store?'<b>':''}${n} ~${kc(v)}${k===P.store?'</b>':''}`).join(' · ')}</div>`:''}</div>`:''}${akc}
+  <div class="tools"><button class="btn" data-act="copy">Zkopírovat seznam</button><button class="btn ghost" data-act="unck">Odškrtnout vše</button></div>
+  ${groups||'<p class="empty">Seznam je prázdný. Naplánuj jídla na tento týden a suroviny se sem sečtou samy.</p>'}
+  <div class="grp"><h3>Další položky</h3>${ex}<form id="exf" class="tools" style="margin-top:8px"><input id="ext" placeholder="Např. toaletní papír" autocomplete="off"><button class="btn alt">Přidat</button></form></div>
+  ${hm}<p class="note">Množství jsou sečtená z receptů v plánu pro celou domácnost (${String(hh(P)).replace('.',',')} ${porce(Math.ceil(hh(P)))}) a zaokrouhlená nahoru na 5 g. 🏠 přesune surovinu mezi věci, které máš doma pořád.</p>`}
+const saveShop=sd=>put('s_'+wk(),sd);
+
+/* ---------- Já ---------- */
+let prq='';
+function prefRows(P){const nm=(L,v)=>(L.find(x=>x[0]===v)||[0,'–'])[1];const ls=(L,a)=>a.length?a.map(v=>nm(L,v)).join(', '):'nic';
+  const dd=P.days.length===7?'Celý týden':P.days.length?P.days.slice().sort().map(d=>DSH[d]).join(', '):'žádné';
+  const I=n=>WS.indexOf(n);return [[I('house'),'Domácnost',`${P.ad} dosp.${P.kid?`, ${P.kid} ${P.kid===1?'dítě':P.kid<5?'děti':'dětí'}`:''}`],[I('meals'),'Jídla',ls(SLOTS,P.meals)],[I('store'),'Obchod',P.store?storeName(P.store):'je mi to jedno'],[I('days'),'Dny vaření',dd],[I('diet'),'Dieta',nm(DIETS,P.diet)],[I('allerg'),'Alergie',ls(ALLERG,P.al)],[I('dis'),'Nejím',[...(P.dg||[]).map(g=>(DISG.find(x=>x[0]===g)||[0,g])[1]),...P.dis.map(f=>F[f]?F[f].n:f)].join(', ')||'nic'],[I('equip'),'Vybavení',ls(EQUIP,P.eq)],[I('time'),'Čas na vaření',nm(TIMES,+P.time)],[I('style'),'Co mi chutná',ls(STYLES,P.st)],[I('budget'),'Rozpočet',P.nob?'neřeším':kc(P.bud)+' týdně'],[I('pantry'),'Mám doma',P.pan.length+' surovin'],[I('cal'),'Kalorie',P.cal?'hlídám':'nehlídám']]}
+function renderMe(){
+  const G=goals(),P=prefs(),pr=Object.assign({sex:'m',age:25,h:180,w:80,act:1.55,goal:0},(get('settings')||{}).profile);
+  const o=(v,l,c)=>`<option value="${v}"${String(c)===String(v)?' selected':''}>${l}</option>`;
+  const plist=FOODS.filter(a=>a[0]!=='sul'&&a[1].toLowerCase().includes(prq.toLowerCase())).map(a=>{const ov=(P.pr||{})[a[0]];return `<div class="prow"><span>${esc(a[1])}</span><input type="number" inputmode="decimal" data-pr="${a[0]}" value="${ov??''}" placeholder="${fmt(priceIn(a[0],P.store))} Kč/kg${akce(a[0],P.store)?' (akce)':''}" aria-label="Cena ${esc(a[1])} Kč za kg"></div>`}).join('');
+  return `<div class="card"><h2>Moje předvolby</h2>${prefRows(P).map(([s,l,v])=>`<button class="srow" data-act="wizgo" data-step="${s}"><b>${l}</b><span>${esc(v)} ›</span></button>`).join('')}
+  <div class="btns" style="margin-top:12px"><button class="btn alt" data-act="wizgo" data-step="1">Projít nastavení znovu</button></div></div>
+  ${P.cal?`<div class="card"><h2>Denní cíle na osobu</h2><div class="g2">
+  <label class="f">Kalorie (kcal)<input type="number" inputmode="numeric" id="gk" value="${G.k}"></label><label class="f">Bílkoviny (g)<input type="number" inputmode="numeric" id="gp" value="${G.p}"></label>
+  <label class="f">Sacharidy (g)<input type="number" inputmode="numeric" id="gc" value="${G.c}"></label><label class="f">Tuky (g)<input type="number" inputmode="numeric" id="gf" value="${G.f}"></label></div>
+  <p class="note" id="gchk"></p><button class="btn" data-act="gsave">Uložit cíle</button></div>
+  <div class="card"><h2>Spočítat cíle za mě</h2><div class="g2">
+  <label class="f">Pohlaví<select id="cs">${o('m','Muž',pr.sex)}${o('z','Žena',pr.sex)}</select></label><label class="f">Věk<input type="number" id="ca" value="${pr.age}"></label>
+  <label class="f">Výška (cm)<input type="number" id="ch" value="${pr.h}"></label><label class="f">Váha (kg)<input type="number" id="cw" value="${pr.w}"></label>
+  <label class="f">Aktivita<select id="cx">${o(1.2,'Sedavá',pr.act)}${o(1.375,'Lehká (1–3× týdně)',pr.act)}${o(1.55,'Střední (3–5× týdně)',pr.act)}${o(1.725,'Vysoká (6–7× týdně)',pr.act)}</select></label>
+  <label class="f">Cíl<select id="cg">${o(-0.15,'Hubnutí',pr.goal)}${o(0,'Udržení váhy',pr.goal)}${o(0.1,'Nabírání svalů',pr.goal)}</select></label></div>
+  <p class="note">Výpočet podle rovnice Mifflin–St Jeor. Bílkoviny 1,8 g na kg váhy, tuky 25 % energie, zbytek sacharidy. Je to orientační odhad.</p>
+  <button class="btn alt" data-act="calc">Spočítat a použít</button></div>`:''}
+  <div class="card"><h2>Ceny surovin</h2><p class="note">Orientační ceny za kilo v Kč${P.store?` pro ${esc(storeName(P.store))}, včetně aktuálních akcí`:''}. Přepiš je podle obchodu, kde nakupuješ. Prázdné pole znamená výchozí cenu.</p>
+  <input id="prq" placeholder="Hledat surovinu" value="${esc(prq)}" autocomplete="off" style="margin:6px 0"><div id="prl">${plist}</div></div>
+  <div class="card"><h2>Záloha dat</h2><p class="note">${typeof claude==='undefined'?'Data jsou uložená v tomto telefonu. Pravidelně si zkopíruj zálohu a ulož ji třeba do poznámek, ať o nic nepřijdeš.':'Data se ukládají do tvého účtu Claude, takže je uvidíš na mobilu i na počítači. Pro jistotu si můžeš zkopírovat zálohu.'}</p>
+  <div class="btns"><button class="btn ghost" data-act="exp">Zkopírovat zálohu</button><button class="btn ghost" data-act="imp">Obnovit ze zálohy</button></div></div>`}
+function gCheck(){if(!$('#gk'))return;const k=+$('#gk').value,p=+$('#gp').value,c=+$('#gc').value,f=+$('#gf').value,m=p*4+c*4+f*9;$('#gchk').textContent=`Makra dávají ${fmt(m)} kcal${k?` (${Math.round(m/k*100)} % cíle)`:''}.`}
+function calcGoals(pr){const bmr=10*pr.w+6.25*pr.h-5*pr.age+(pr.sex==='m'?5:-161),k=Math.round(bmr*pr.act*(1+pr.goal)/10)*10,p=Math.round(pr.w*1.8),f=Math.round(k*.25/9),c=Math.max(0,Math.round((k-p*4-f*9)/4));return{k,p,c,f}}
+
+/* ---------- Průvodce nastavením ---------- */
+const WS=['welcome','house','store','meals','days','diet','allerg','dis','equip','time','style','budget','pantry','cal','done'];
+let W=null;
+function openWiz(step,first){W={P:JSON.parse(JSON.stringify(prefs())),step,first:!!first,q:'',pr:Object.assign({sex:'m',age:25,h:180,w:80,act:1.55,goal:0},(get('settings')||{}).profile)};drawWiz()}
+function closeWiz(){W=null;$('#wiz').hidden=true;$('#wiz').innerHTML=''}
+const opt=(act,v,on,l,sm)=>`<button class="opt${on?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${!!on}">${l}${sm?`<small>${sm}</small>`:''}</button>`;
+function suggestBud(P){const main=P.meals.filter(s=>s!=='n').length,sn=P.meals.includes('n')?1:0;return Math.max(300,Math.round(hh(P)*P.days.length*(main*45+sn*15)/50)*50)}
+function wizMatch(P){const M=meta();return recipes().filter(r=>allowed(r,P,M))}
+function drawWiz(){
+  const P=W.P,s=WS[W.step];let h='';
+  const ctr=(k,l,sm,min)=>`<div class="ctr"><div><b>${l}</b><small>${sm}</small></div><div class="st"><button data-act="wcnt" data-k="${k}" data-d="-1" data-min="${min}" aria-label="Méně">−</button><span>${P[k]}</span><button data-act="wcnt" data-k="${k}" data-d="1" data-min="${min}" aria-label="Více">+</button></div></div>`;
+  if(s==='welcome')h=`<div class="hero"><svg width="96" height="84" viewBox="0 0 30 26" aria-hidden="true"><path d="M2 11h26a13 12 0 0 1-26 0z" fill="#e8432f"/><path d="M8 24h14" stroke="#e8432f" stroke-width="3" stroke-linecap="round"/><circle cx="11" cy="7" r="4" fill="#f5b700"/><circle cx="19" cy="6" r="3" fill="#ffb3a8"/></svg></div><h2>Vítej v Misce</h2><p>Odpovíš na pár otázek, zabere to asi minutu. Pak ti Miska naplánuje jídla na týden podle tvého rozpočtu a chutí a sestaví nákupní seznam s cenou.</p><p>Všechno je zdarma a jen pro tebe. Odpovědi můžeš kdykoli změnit v záložce Já.</p>`;
+  else if(s==='house')h=`<h2>Pro koho vaříš?</h2><p>Podle toho spočítám porce a množství na nákup.</p>${ctr('ad','Dospělí','od 13 let',1)}${ctr('kid','Děti','počítám jako 0,6 porce',0)}`;
+  else if(s==='store')h=`<h2>Kde nakupuješ?</h2><p>Podle obchodu spočítám ceny a ukážu, co je zrovna v akci. Akce beru z aktuálních letáků.</p><div class="opts">${STORES.map(([k,n])=>opt('wstore',k,P.store===k,n)).join('')}${opt('wstore','',!P.store,'Je mi to jedno','Průměrné ceny')}</div>`;
+  else if(s==='meals')h=`<h2>Která jídla chceš plánovat?</h2><p>Vyber jedno nebo víc.</p><div class="opts">${SLOTS.map(([k,n])=>opt('wmeal',k,P.meals.includes(k),n)).join('')}</div>`;
+  else if(s==='days')h=`<h2>Ve které dny chceš vařit?</h2><p>Na ostatní dny nic neplánuju (zbytky, jídlo venku).</p><div class="days7">${DSH.map((n,i)=>opt('wday',i,P.days.includes(i),n)).join('')}</div><div class="btns"><button class="btn ghost sm" data-act="wdays" data-v="0,1,2,3,4">Všední dny</button><button class="btn ghost sm" data-act="wdays" data-v="5,6">Víkend</button><button class="btn ghost sm" data-act="wdays" data-v="0,1,2,3,4,5,6">Celý týden</button></div>`;
+  else if(s==='diet')h=`<h2>Jakou máš dietu?</h2><p>Vyber jednu možnost.</p><div class="opts one">${DIETS.map(([k,n,d])=>opt('wdiet',k,P.diet===k,n,d)).join('')}</div>`;
+  else if(s==='allerg')h=`<h2>Máš nějaké alergie?</h2><p>Recepty s těmito surovinami se v plánu nikdy neobjeví. Když nic, pokračuj dál.</p><div class="opts">${ALLERG.map(([k,n])=>opt('wal',k,P.al.includes(k),n)).join('')}</div>`;
+  else if(s==='dis'){const L=FOODS.filter(a=>a[0]!=='sul'&&!P.dis.includes(a[0])&&a[1].toLowerCase().includes(W.q.toLowerCase())).slice(0,W.q?40:24);
+    h=`<h2>Co nejíš?</h2><p>Vyber celé skupiny, nebo dole jednotlivé suroviny. Takové recepty nebudu plánovat.</p><div class="opts" style="margin-bottom:14px">${DISG.map(([k,n])=>opt('wdg',k,(P.dg||[]).includes(k),n)).join('')}</div><p class="note" style="margin:0 0 6px">Jednotlivé suroviny</p>${P.dis.length?`<div class="chips wrap">${P.dis.map(f=>`<button class="chip on" data-act="wdis" data-v="${f}">${esc(F[f]?F[f].n:f)} ×</button>`).join('')}</div>`:''}<input id="wq" placeholder="Hledat surovinu, třeba houby" value="${esc(W.q)}" autocomplete="off" style="margin-bottom:10px"><div class="chips wrap" id="wdl">${L.map(a=>`<button class="chip" data-act="wdis" data-v="${a[0]}">${esc(a[1])}</button>`).join('')||'<p class="note">Takovou surovinu v seznamu nemám. Zkus jiné slovo (houby jsou Žampiony).</p>'}</div>`}
+  else if(s==='equip')h=`<h2>Co máš v kuchyni?</h2><p>Sporák beru jako samozřejmost. Recepty, které potřebují něco jiného, vynechám.</p><div class="opts">${EQUIP.map(([k,n])=>opt('weq',k,P.eq.includes(k),n)).join('')}</div>`;
+  else if(s==='time')h=`<h2>Kolik času chceš vařit?</h2><p>Nejdelší čas na jedno jídlo.</p><div class="opts one">${TIMES.map(([k,n,d])=>opt('wtime',k,+P.time===k,n,d)).join('')}</div>`;
+  else if(s==='style')h=`<h2>Co ti chutná?</h2><p>Takových jídel dám do plánu víc. Můžeš vybrat víc možností nebo nic.</p><div class="opts">${STYLES.map(([k,n])=>opt('wst',k,P.st.includes(k),n)).join('')}</div>`;
+  else if(s==='budget'){const sg=suggestBud(P);h=`<h2>Kolik chceš týdně utratit za jídlo?</h2><p>Plán se vejde do rozpočtu, jak to jen půjde. Pro ${String(hh(P)).replace('.',',')} ${porce(Math.ceil(hh(P)))} a ${P.days.length} dní je rozumné počítat zhruba ${kc(sg)}.</p>
+    <div class="big" id="wbv">${P.nob?'Bez limitu':kc(P.bud)}</div><input type="range" id="wb" min="200" max="6000" step="50" value="${P.bud}" aria-label="Týdenní rozpočet"${P.nob?' disabled':''}>
+    <div class="btns" style="margin-top:10px"><button class="btn ghost sm" data-act="wbsg" data-v="${sg}">Použít ${kc(sg)}</button><button class="btn sm${P.nob?'':' ghost'}" data-act="wnob">Rozpočet neřeším</button></div>`}
+  else if(s==='pantry'){const L=[...STAPLES,...FOODS.map(a=>a[0]).filter(f=>!STAPLES.includes(f)&&f!=='sul')];
+    h=`<h2>Co máš doma pořád?</h2><p>Základní suroviny, které nemusíš kupovat. Nepočítám je do nákupu ani do ceny a recepty s nimi dostanou přednost.</p><div class="chips wrap">${L.map(f=>`<button class="chip${P.pan.includes(f)?' on':''}" data-act="wpan" data-v="${f}">${esc(F[f].n)}</button>`).join('')}</div>`}
+  else if(s==='cal'){const pr=W.pr,o=(v,l,c)=>`<option value="${v}"${String(c)===String(v)?' selected':''}>${l}</option>`;
+    h=`<h2>Chceš hlídat kalorie?</h2><p>Miska pak u každého dne ukáže kalorie a makra a porce přizpůsobí tvému cíli.</p><div class="opts">${opt('wcal',1,P.cal,'Ano','Kalorie a makra')}${opt('wcal',0,!P.cal,'Ne','Jen jídla a cena')}</div>
+    ${P.cal?`<p class="note" style="margin:14px 0 6px">Z těchto údajů spočítám denní cíl (pro tebe, ne pro celou domácnost):</p><div class="g2">
+    <label class="f">Pohlaví<select id="wsex">${o('m','Muž',pr.sex)}${o('z','Žena',pr.sex)}</select></label><label class="f">Věk<input type="number" inputmode="numeric" id="wage" value="${pr.age}"></label>
+    <label class="f">Výška (cm)<input type="number" inputmode="numeric" id="wh" value="${pr.h}"></label><label class="f">Váha (kg)<input type="number" inputmode="numeric" id="ww" value="${pr.w}"></label>
+    <label class="f">Aktivita<select id="wact">${o(1.2,'Sedavá',pr.act)}${o(1.375,'Lehká',pr.act)}${o(1.55,'Střední',pr.act)}${o(1.725,'Vysoká',pr.act)}</select></label>
+    <label class="f">Cíl<select id="wgoal">${o(-0.15,'Hubnutí',pr.goal)}${o(0,'Udržení',pr.goal)}${o(0.1,'Nabírání',pr.goal)}</select></label></div>`:''}`}
+  else if(s==='done'){const R=wizMatch(P),H=hh(P),main=R.filter(r=>r.cat==='o'||r.cat==='v');
+    const avg=main.length?main.reduce((a,r)=>a+cost(r,false),0)/main.length:0;
+    h=`<h2>Hotovo!</h2><p>Tady je shrnutí. Cokoli můžeš později změnit v záložce Já.</p>
+    <div class="nut"><div><b>${R.length}</b><span>receptů pro tebe</span></div><div><b>${P.days.length}</b><span>dní vaření</span></div><div><b>${P.meals.length}</b><span>jídel denně</span></div><div><b>${P.nob?'–':fmt(P.bud)}</b><span>Kč týdně</span></div></div>
+    ${prefRows(P).slice(0,12).map(([st,l,v])=>`<button class="srow" data-act="wto" data-step="${st}"><b>${l}</b><span>${esc(v)} ›</span></button>`).join('')}
+    ${R.length<8?'<p class="note over-t">Vybraným předvolbám odpovídá málo receptů, plán se může opakovat. Přidej vlastní recepty nebo zmírni omezení.</p>':`<p class="note">Hlavní jídlo vyjde průměrně na ~${kc(avg)} za porci.</p>`}`}
+  const last=W.step===WS.length-1,firstStep=W.step===0||(!W.first&&W.step===1);
+  const foot=s==='welcome'?`<button class="btn ghost" data-act="wskip">Přeskočit</button><button class="btn" data-act="wnext">Začít</button>`
+    :last?(W.first?`<button class="btn" data-act="wfin" data-g="1">Naplánovat můj týden</button>`:`<button class="btn ghost" data-act="wfin">Uložit</button><button class="btn" data-act="wfin" data-g="1">Uložit a přeplánovat</button>`)
+    :`${W.first?'':'<button class="btn ghost" data-act="wfin">Uložit</button>'}<button class="btn" data-act="wnext">Pokračovat</button>`;
+  const el=$('#wiz');el.hidden=false;
+  el.innerHTML=`<div class="wtop"><div class="wh"><button class="x" data-act="wback" aria-label="Zpět"${firstStep?' style="visibility:hidden"':''}>‹</button><div class="prog"><i style="width:${(W.step/(WS.length-1)*100).toFixed(0)}%"></i></div><button class="x" data-act="wclose" aria-label="Zavřít">×</button></div></div><div class="wbody">${h}</div><div class="wfoot">${foot}</div>`;
+  el.querySelector('.wbody').scrollTop=0;
+}
+function wizRead(){if(!W||WS[W.step]!=='cal'||!W.P.cal||!$('#wsex'))return;W.pr={sex:$('#wsex').value,age:+$('#wage').value||25,h:+$('#wh').value||175,w:+$('#ww').value||75,act:+$('#wact').value,goal:+$('#wgoal').value}}
+function wizFinish(regen){wizRead();const P=W.P;P.done=true;
+  if(!P.meals.length)P.meals=['o'];if(!P.days.length)P.days=[0,1,2,3,4,5,6];
+  put('prefs',P);
+  if(P.cal&&(W.first||WS[W.step]==='cal'||WS[W.step]==='done')){const st=Object.assign({},get('settings'));st.profile=W.pr;st.goals=calcGoals(W.pr);put('settings',st)}
+  closeWiz();gsel=null;
+  if(regen){location.hash='#plan';render();generate('all',P.days,P.meals)}else{render();toast('Předvolby uloženy')}}
+const tog=(a,v)=>{const i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1)};
+
+/* ---------- render a události ---------- */
+function render(){
+  const h=(location.hash||'#plan').slice(1);tab=['plan','recepty','nakup','ja'].includes(h)?h:'plan';
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===tab));
+  $('#wkbar').hidden=!(tab==='plan'||tab==='nakup');$('#wklabel').textContent=wkLabel();
+  $('#main').innerHTML=tab==='plan'?renderPlan():tab==='recepty'?renderRecipes():tab==='nakup'?renderShop():renderMe();
+  if(tab==='ja')gCheck();
+}
+window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+$('#tundo').onclick=()=>{$('#toast').hidden=true;if(undoFn)undoFn()};
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#ov').hidden)closeSheet();else if(W&&!W.first)closeWiz()}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='rq'){rq=t.value;const tmp=document.createElement('div');tmp.innerHTML=renderRecipes();$('#rl').innerHTML=tmp.querySelector('#rl').innerHTML}
+  if(t.id==='prq'){prq=t.value;const tmp=document.createElement('div');tmp.innerHTML=renderMe();$('#prl').innerHTML=tmp.querySelector('#prl').innerHTML}
+  if(t.id==='pq'){const v=t.value.toLowerCase();document.querySelectorAll('#pl .rc').forEach(b=>b.hidden=!b.dataset.n.includes(v))}
+  if(t.id==='wq'){W.q=t.value;const sv=W.q;drawWiz();const i=$('#wq');i.focus();i.setSelectionRange(sv.length,sv.length)}
+  if(t.id==='wb'){W.P.bud=+t.value;$('#wbv').textContent=kc(W.P.bud)}
+  if(['gk','gp','gc','gf'].includes(t.id))gCheck();
+  if(ed&&!$('#ov').hidden){if(t.id==='en')ed.name=t.value;if(t.id==='es')ed.serv=t.value;if(t.id==='et')ed.time=t.value;if(t.id==='ep')ed.steps=t.value.split('\n');
+    if(t.dataset.e){const i=ed.ings[+t.dataset.i];i[t.dataset.e]=t.value}prevEd()}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(ed&&!$('#ov').hidden){if(t.id==='ec')ed.cat=t.value;if(t.dataset.e==='n')drawEd()}
+  if(t.dataset.pr){const P=prefs();P.pr=Object.assign({},P.pr);if(t.value==='')delete P.pr[t.dataset.pr];else P.pr[t.dataset.pr]=+t.value;put('prefs',P);toast('Cena uložena')}
+  if(t.dataset.act==='ck'){const sd=get('s_'+wk())||{ck:{},ex:[]};if(t.checked)sd.ck[t.dataset.k]=1;else delete sd.ck[t.dataset.k];saveShop(sd);render()}
+  if(t.dataset.act==='exck'){const sd=get('s_'+wk())||{ck:{},ex:[]};sd.ex[+t.dataset.i].ck=t.checked;saveShop(sd);render()}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='exf'){const v=$('#ext').value.trim();if(!v)return;const sd=get('s_'+wk())||{ck:{},ex:[]};sd.ex=sd.ex||[];sd.ex.push({t:v,ck:false});saveShop(sd);render();$('#ext').focus()}});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.dataset.act==='ck'||b.dataset.act==='exck')return;const a=b.dataset,act=a.act;
+  /* průvodce */
+  if(act.startsWith('w')&&W&&act!=='wk'){const P=W.P;
+    if(act==='wnext'){wizRead();if(WS[W.step]==='meals'&&!P.meals.length){toast('Vyber aspoň jedno jídlo');return}if(WS[W.step]==='days'&&!P.days.length){toast('Vyber aspoň jeden den');return}W.step=Math.min(WS.length-1,W.step+1);drawWiz()}
+    else if(act==='wback'){wizRead();W.step=Math.max(W.first?0:1,W.step-1);drawWiz()}
+    else if(act==='wto'){W.step=+a.step;drawWiz()}
+    else if(act==='wclose'){if(W.first){P.done=true;put('prefs',P);closeWiz();render()}else closeWiz()}
+    else if(act==='wskip'){P.done=true;put('prefs',P);closeWiz();render();toast('Nastavení kdykoli najdeš v záložce Já')}
+    else if(act==='wfin')wizFinish(!!a.g);
+    else if(act==='wcnt'){P[a.k]=Math.max(+a.min,Math.min(10,(+P[a.k]||0)+ +a.d));drawWiz()}
+    else if(act==='wmeal'){tog(P.meals,a.v);P.meals=SLOTS.map(s=>s[0]).filter(s=>P.meals.includes(s));drawWiz()}
+    else if(act==='wday'){tog(P.days,+a.v);P.days.sort();drawWiz()}
+    else if(act==='wdays'){P.days=a.v.split(',').map(Number);drawWiz()}
+    else if(act==='wdiet'){P.diet=a.v;drawWiz()}
+    else if(act==='wstore'){P.store=a.v;drawWiz()}
+    else if(act==='wal'){tog(P.al,a.v);drawWiz()}
+    else if(act==='wdis'){tog(P.dis,a.v);drawWiz()}
+    else if(act==='wdg'){P.dg=P.dg||[];tog(P.dg,a.v);const y=$('.wbody').scrollTop;drawWiz();$('.wbody').scrollTop=y}
+    else if(act==='weq'){tog(P.eq,a.v);drawWiz()}
+    else if(act==='wtime'){P.time=+a.v;drawWiz()}
+    else if(act==='wst'){tog(P.st,a.v);drawWiz()}
+    else if(act==='wbsg'){P.bud=+a.v;P.nob=false;drawWiz()}
+    else if(act==='wnob'){P.nob=!P.nob;drawWiz()}
+    else if(act==='wpan'){tog(P.pan,a.v);drawWiz()}
+    else if(act==='wcal'){wizRead();P.cal=a.v==='1';drawWiz()}
+    return}
+  if(act==='close')closeSheet();
+  else if(act==='wk'){cur.setDate(cur.getDate()+7*+a.d);render()}
+  else if(act==='wizgo')openWiz(+a.step,false);
+  else if(act==='pick')pickSheet(+a.d,a.s,false);
+  else if(act==='pickslot')pickSheet(+a.d,a.s,false);
+  else if(act==='pickall')pickSheet(+a.d,a.s,a.all==='1');
+  else if(act==='addp'){const p=plan();p.items.push({d:+a.d,s:a.s,r:a.r,q:1});savePlan(p);closeSheet();render()}
+  else if(act==='q'){const p=plan(),x=p.items[+a.i];if(!x)return;x.q=Math.max(.5,Math.min(5,x.q+ +a.d));savePlan(p);render()}
+  else if(act==='swap')swap(+a.i);
+  else if(act==='rm'){const p=plan(),old=JSON.parse(JSON.stringify(p));p.items.splice(+a.i,1);savePlan(p);render();toast('Jídlo odebráno',()=>{savePlan(old);render()})}
+  else if(act==='clear'){const p=plan();if(!p.items.length)return;const old=JSON.parse(JSON.stringify(p));savePlan({items:[]});render();toast('Týden vyčištěn',()=>{savePlan(old);render()})}
+  else if(act==='gen'){gsel=null;genSheet()}
+  else if(act==='gday'){tog(gsel.days,+a.i);gsel.days.sort();genSheet()}
+  else if(act==='gmeal'){tog(gsel.meals,a.s);gsel.meals=SLOTS.map(s=>s[0]).filter(s=>gsel.meals.includes(s));genSheet()}
+  else if(act==='go'){if(!gsel.days.length||!gsel.meals.length){toast('Vyber aspoň jeden den a jedno jídlo');return}const g=gsel;closeSheet();generate(a.m,g.days,g.meals)}
+  else if(act==='view')viewSheet(a.r);
+  else if(act==='vs')viewSheet(a.r,Math.max(1,Math.min(20,vs+ +a.d)));
+  else if(act==='fav'){const M=meta();if(M.fav[a.r])delete M.fav[a.r];else M.fav[a.r]=1;put('meta',M);viewSheet(a.r,vs)}
+  else if(act==='rate'){const M=meta(),v=+a.v;if(M.rate[a.r]===v)delete M.rate[a.r];else M.rate[a.r]=v;put('meta',M);viewSheet(a.r,vs);if(v===-1&&M.rate[a.r]===-1)toast('Tento recept už nebudu plánovat')}
+  else if(act==='cook'){ck={id:a.r,i:0};cookSheet()}
+  else if(act==='cstep'){ck.i=Math.max(0,ck.i+ +a.d);cookSheet()}
+  else if(act==='cdone'){const M=meta();M.cooked[ck.id]=(M.cooked[ck.id]||0)+1;put('meta',M);closeSheet();render();toast('Dobrou chuť!')}
+  else if(act==='addv'){const p=plan(),d=+$('#ad').value;p.items.push({d,s:$('#as').value,r:a.r,q:1});savePlan(p);closeSheet();toast(`Přidáno: ${DAYS[d]}`);render()}
+  else if(act==='edit')editSheet(a.r);
+  else if(act==='new')editSheet(null);
+  else if(act==='etg'){tog(ed.tg,a.k);b.classList.toggle('on')}
+  else if(act==='eeq'){tog(ed.eq,a.k);b.classList.toggle('on')}
+  else if(act==='del'){const r=recipe(a.r);if(!r)return;const k='r_'+r.id,old=get(k);if(/^b\d+$/.test(r.id))put(k,{id:r.id,del:true});else put(k,null);closeSheet();render();toast('Recept smazán',()=>{put(k,old===undefined?null:old);render()})}
+  else if(act==='rcat'){rcat=a.c;render()}
+  else if(act==='rmine'){rmine=!rmine;render()}
+  else if(act==='setstore'){const P=prefs();P.store=a.v;put('prefs',P);render();toast(a.v?'Ceny pro '+storeName(a.v):'Průměrné ceny')}
+  else if(act==='pan'){const P=prefs();P.pan=P.pan.slice();tog(P.pan,a.f);put('prefs',P);render();toast(P.pan.includes(a.f)?`${F[a.f].n}: mám doma`:`${F[a.f].n}: koupit`)}
+  else if(act==='eadd'){ed.ings.push({n:'',g:100});drawEd();const ins=document.querySelectorAll('#eings input[data-e="n"]');ins[ins.length-1]?.focus()}
+  else if(act==='erm'){ed.ings.splice(+a.i,1);drawEd()}
+  else if(act==='esave'){const r=edRecipe();if(!ed.name.trim()){$('#en').focus();toast('Doplň název receptu');return}put('r_'+r.id,r);ed=null;closeSheet();render();toast('Recept uložen')}
+  else if(act==='copy'){const sd=get('s_'+wk())||{ck:{},ex:[]},pan=new Set(prefs().pan);const li=shopItems().filter(i=>!sd.ck[i.key]&&!(i.f&&pan.has(i.f)));const txt=['Nákup '+wkLabel(),...li.map(i=>'• '+i.n+' – '+amount({f:i.f,g:i.g})+(i.pr?` (~${kc(i.kc)})`:'')),...(sd.ex||[]).filter(e=>!e.ck).map(e=>'• '+e.t),'',`Celkem ~${kc(li.reduce((a,i)=>a+i.kc,0))}`].join('\n');
+    try{await navigator.clipboard.writeText(txt);toast('Seznam zkopírován')}catch(err){openSheet(`<div class="shd"><h2>Seznam</h2>${X}</div><textarea rows="14">${esc(txt)}</textarea><p class="note">Označ text a zkopíruj ho.</p>`)}}
+  else if(act==='unck'){const sd=get('s_'+wk())||{ck:{},ex:[]};sd.ck={};(sd.ex||[]).forEach(x=>x.ck=false);saveShop(sd);render()}
+  else if(act==='exrm'){const sd=get('s_'+wk());sd.ex.splice(+a.i,1);saveShop(sd);render()}
+  else if(act==='gsave'){const st=Object.assign({},get('settings'));st.goals={k:+$('#gk').value||2000,p:+$('#gp').value||100,c:+$('#gc').value||200,f:+$('#gf').value||60};put('settings',st);toast('Cíle uloženy')}
+  else if(act==='calc'){const pr={sex:$('#cs').value,age:+$('#ca').value,h:+$('#ch').value,w:+$('#cw').value,act:+$('#cx').value,goal:+$('#cg').value};
+    const g=calcGoals(pr);const st=Object.assign({},get('settings'));st.profile=pr;st.goals=g;put('settings',st);render();toast(`Nový cíl: ${fmt(g.k)} kcal denně`)}
+  else if(act==='exp'){const txt=JSON.stringify(S.data);try{await navigator.clipboard.writeText(txt);toast('Záloha zkopírována, ulož si ji do poznámek')}catch(err){openSheet(`<div class="shd"><h2>Záloha</h2>${X}</div><textarea rows="10">${esc(txt)}</textarea>`)}}
+  else if(act==='imp')openSheet(`<div class="shd"><h2>Obnovit ze zálohy</h2>${X}</div><p class="note">Vlož zkopírovanou zálohu. Položky se stejným klíčem se přepíšou.</p><textarea id="impt"></textarea><div class="btns" style="margin-top:10px"><button class="btn" data-act="impgo">Obnovit</button></div>`);
+  else if(act==='impgo'){try{const d=JSON.parse($('#impt').value);if(!d||typeof d!=='object')throw 0;for(const k in d)if(/^(settings|prefs|meta|[rws]_[\w-]+)$/.test(k))put(k,d[k]);closeSheet();render();toast('Data obnovena')}catch(err){toast('Tohle nevypadá jako záloha z Misky')}}
+});
+render();
+connect();
+}
+</script>
+</body>
+</html>

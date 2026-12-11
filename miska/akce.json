@@ -1,0 +1,310 @@
+{
+ "upd": "11. 12. 2026",
+ "src": "kupi.cz",
+ "st": {
+  "kaufland": {
+   "plec": [
+    59.9,
+    "Vepřová plec K-Mistři od Fochu",
+    null,
+    "13. 12."
+   ],
+   "steh": [
+    84.9,
+    "Kuřecí stehna",
+    null,
+    "15. 12."
+   ],
+   "krut": [
+    199.9,
+    "Krůtí prsa",
+    null,
+    "15. 12."
+   ],
+   "sunka": [
+    199,
+    "Šunka od kosti výběrová Prantl",
+    null,
+    "15. 12."
+   ],
+   "bjog": [
+    29.8,
+    "Bílý jogurt selský Hollandia 500 g",
+    null,
+    "15. 12."
+   ],
+   "mleko": [
+    9.9,
+    "Mléko trvanlivé Pragolaktos 1,5 %",
+    null,
+    "15. 12."
+   ],
+   "jabl": [
+    21.9,
+    "Jablka Šampion",
+    null,
+    "15. 12."
+   ],
+   "bram": [
+    13.98,
+    "Brambory salátové K-Jarmark 5 kg",
+    null,
+    "15. 12."
+   ],
+   "banan": [
+    24.9,
+    "Banány",
+    -37,
+    "13. 12."
+   ],
+   "raj": [
+    39.9,
+    "Rajčata keříková",
+    null,
+    "15. 12."
+   ],
+   "salat": [
+    54.8,
+    "Salát ledový (21,90 Kč/ks)",
+    -37,
+    "15. 12."
+   ],
+   "test": [
+    49.8,
+    "Těstoviny semolinové Adriana 500 g",
+    null,
+    "15. 12."
+   ],
+   "olej": [
+    239.8,
+    "Olivový olej extra panenský 0,5 l",
+    null,
+    "15. 12."
+   ]
+  },
+  "lidl": {
+   "sunka": [
+    189,
+    "Šunka nejvyšší jakosti Pikok",
+    -40,
+    "13. 12."
+   ],
+   "steh": [
+    74.9,
+    "Kuřecí stehna",
+    null,
+    "13. 12."
+   ],
+   "los": [
+    399,
+    "Losos filety 8× 125 g",
+    null,
+    "13. 12."
+   ],
+   "rjog": [
+    106.4,
+    "Řecký jogurt 0 % Milko 140 g",
+    null,
+    "13. 12."
+   ],
+   "avo": [
+    112.7,
+    "Avokádo Hass (16,90 Kč/ks)",
+    -51,
+    "13. 12."
+   ],
+   "zito": [
+    44.2,
+    "Chléb žitný 450 g",
+    -20,
+    "13. 12."
+   ]
+  },
+  "penny": {
+   "los": [
+    199,
+    "Losos filety",
+    null,
+    "do vyprodání"
+   ],
+   "vep": [
+    129.9,
+    "Vepřová panenka",
+    null,
+    "13. 12."
+   ],
+   "rjog": [
+    106.4,
+    "Řecký jogurt 0 % Milko 140 g",
+    -34,
+    "15. 12."
+   ],
+   "bjog": [
+    33.8,
+    "Bílý jogurt selský Hollandia 500 g",
+    -43,
+    "15. 12."
+   ],
+   "raj": [
+    49.9,
+    "Rajčata keříková",
+    -44,
+    "13. 12."
+   ],
+   "cib": [
+    12.9,
+    "Cibule kuchyňská žlutá",
+    -48,
+    "13. 12."
+   ],
+   "citr": [
+    29.8,
+    "Citrony 0,5 kg",
+    -62,
+    "13. 12."
+   ],
+   "bram": [
+    12.99,
+    "Brambory konzumní 10 kg",
+    null,
+    "13. 12."
+   ],
+   "salat": [
+    62.3,
+    "Salát ledový (24,90 Kč/ks)",
+    -28,
+    "13. 12."
+   ],
+   "papr": [
+    59.9,
+    "Paprika bílá",
+    -33,
+    "15. 12."
+   ]
+  },
+  "billa": {
+   "hovz": [
+    299.75,
+    "Hovězí maso na guláš Vocílka",
+    null,
+    "15. 12."
+   ],
+   "maslo": [
+    79.6,
+    "Máslo Milkpol 250 g",
+    -26,
+    "15. 12."
+   ],
+   "mleko": [
+    9.9,
+    "Mléko trvanlivé Madeta 1,5 % (14.–15. 12.)",
+    -60,
+    "15. 12."
+   ],
+   "mozz": [
+    199.2,
+    "Mozzarella Galbani 125 g",
+    -39,
+    "15. 12."
+   ],
+   "bor": [
+    319.2,
+    "Borůvky 125 g",
+    -33,
+    "15. 12."
+   ],
+   "banan": [
+    24.9,
+    "Banány (s Billa kartou)",
+    -37,
+    "15. 12."
+   ],
+   "jah": [
+    279.6,
+    "Jahody 250 g",
+    -30,
+    "15. 12."
+   ],
+   "tort": [
+    161.5,
+    "Tortilla Santa Maria",
+    null,
+    "15. 12."
+   ],
+   "olej": [
+    319.8,
+    "Olivový olej extra panenský 500 ml",
+    -36,
+    "15. 12."
+   ]
+  },
+  "albert": {
+   "los": [
+    289,
+    "Losos filety",
+    -45,
+    "15. 12."
+   ],
+   "hovz": [
+    299,
+    "Hovězí kýta zadní bez kosti",
+    -23,
+    "15. 12."
+   ],
+   "mleko": [
+    8.9,
+    "Mléko trvanlivé Madeta 1,5 % (do 13. 12.)",
+    -64,
+    "13. 12."
+   ],
+   "maslo": [
+    199.6,
+    "Máslo Jihočeské Madeta 250 g",
+    -9,
+    "15. 12."
+   ],
+   "mozz": [
+    199.2,
+    "Mozzarella Galbani 125 g",
+    -39,
+    "15. 12."
+   ],
+   "banan": [
+    24.9,
+    "Banány",
+    -44,
+    "15. 12."
+   ],
+   "papr": [
+    79.9,
+    "Paprika červená",
+    -20,
+    "15. 12."
+   ],
+   "mrk": [
+    14.9,
+    "Mrkev",
+    -40,
+    "15. 12."
+   ],
+   "test": [
+    59.8,
+    "Těstoviny Panzani 500 g",
+    -40,
+    "15. 12."
+   ],
+   "olej": [
+    279.8,
+    "Olivový olej extra panenský 0,5 l",
+    -53,
+    "13. 12."
+   ],
+   "cukr": [
+    12.9,
+    "Cukr krupice Vrbátky",
+    -35,
+    "15. 12."
+   ]
+  }
+ }
+}
