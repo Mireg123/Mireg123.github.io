@@ -148,6 +148,7 @@ input[type=range]{accent-color:var(--tom);padding:0;border:0;min-height:44px;bac
 details.bud summary{cursor:pointer;min-height:32px}
 .er .cust{grid-template-columns:repeat(5,minmax(0,1fr))}
 .chk .cz{flex:none}
+.tag.soon{background:#fff1d6;color:#8a5a00}.warn{background:#fff6e5;border:1px solid #f3d9a4;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:14px}.warn .btn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -202,8 +203,22 @@ const STORES=[['kaufland','Kaufland',.97,'v Kauflandu'],['lidl','Lidl',.94,'v Li
 const storeIn=k=>(STORES.find(s=>s[0]===k)||[0,0,0,''])[3];
 const storeName=k=>(STORES.find(s=>s[0]===k)||[0,''])[1];
 let AK=null;try{AK=JSON.parse(localStorage.getItem('miska-akce')||'null')}catch(e){}
-const akce=(id,st)=>{st=st??prefs().store;return st&&AK&&AK.st&&AK.st[st]&&AK.st[st][id]||null};
-const akTag=id=>{const a=akce(id);return a?` <span class="tag ak" title="${esc(a[1])}">akce${a[2]?' '+a[2]+' %':''}</span>`:''};
+// datum z letáku ("13. 12." nebo "13. 12. 2026"); rok bere z data aktualizace
+const updDate=()=>{const m=String(AK&&AK.upd||'').match(/(\d+)\.\s*(\d+)\.\s*(\d{4})/);return m?new Date(+m[3],m[2]-1,+m[1]):null};
+function akDate(t){const m=String(t||'').match(/(\d+)\.\s*(\d+)\.(?:\s*(\d{4}))?/);if(!m)return null;const u=updDate()||new Date();let y=m[3]?+m[3]:u.getFullYear();
+  if(!m[3]&&m[2]-1<u.getMonth()-6)y++;if(!m[3]&&m[2]-1>u.getMonth()+6)y--;return new Date(y,m[2]-1,+m[1])}
+// den, pro který akce počítám: dnes, u budoucího týdne jeho pondělí
+const akRef=()=>{const t=new Date();t.setHours(0,0,0,0);return cur>t?new Date(cur):t};
+function akEnd(a){const d=akDate(a[3]);if(d)return d;const u=updDate();if(!u)return null;const e=new Date(u);e.setDate(e.getDate()+7);return e}
+function akOk(a,ref){ref=ref||akRef();const e=akEnd(a);if(e&&e<ref)return false;const f=akDate(a[4]);if(f){const r=new Date(ref);r.setDate(r.getDate()+3);if(f>r)return false}return true}
+const akce=(id,st)=>{st=st??prefs().store;const a=st&&AK&&AK.st&&AK.st[st]&&AK.st[st][id]||null;return a&&akOk(a)?a:null};
+function akStale(){if(!AK||!AK.st)return '';const st=prefs().store;const u=updDate();const L=st&&AK.st[st]?Object.values(AK.st[st]):[];const ok=L.filter(a=>akOk(a)).length;
+  if(u&&(akRef()-u)/864e5>8)return `Akce jsou z letáků z ${esc(AK.upd)} a nejspíš už neplatí. Ceny teď počítám bez akcí, nové letáky nahraju v pondělí nebo ve středu.`;
+  if(st&&L.length&&!ok)return `Akce ${storeIn(st)} z ${esc(AK.upd)} už skončily. Ceny teď počítám bez akcí, nové letáky nahraju v pondělí nebo ve středu.`;return ''}
+const dm=d=>`${d.getDate()}. ${d.getMonth()+1}.`;
+// akce končí dřív, než skončí plánovaný týden
+const akSoon=a=>{const e=akDate(a[3]);if(!e)return null;const w=new Date(cur);w.setDate(w.getDate()+6);return e<w?e:null};
+const akTag=id=>{const a=akce(id);if(!a)return '';const so=akSoon(a);return ` <span class="tag ak" title="${esc(a[1])}">akce${a[2]?' '+a[2]+' %':''}</span>${so?` <span class="tag soon">jen do ${DSH[(so.getDay()+6)%7].toLowerCase()} ${dm(so)}</span>`:''}`};
 const DISG=[['vep','Vepřové maso',['vep','plec','krkov','mlvep','mlmix','sunka','slan','part','klob']],['hov','Hovězí maso',['hov','hovz','mlmix']],['dru','Drůbež',['kure','krut','steh']],['ryb','Ryby a mořské plody',['los','tun','tresk','pstr','krev','makr']],['uz','Uzeniny a slanina',['sunka','slan','part','klob','makr']],['hou','Houby',['zamp']],['lus','Luštěniny',['cocka','cocz','hrachs','faz','cizr','hum','hrach']],['cib','Cibule a česnek',['cib','jarc','porek','cesn']],['syr','Sýry',['eidam','mozz','parm','feta','hermel','cott']],['vaj','Vejce',['vejce']],['zel','Zelí, květák, brokolice',['zeli','kysz','kvet','brok']],['raj','Rajčata a rajčatové omáčky',['raj','pass','prot']],['pap','Paprika',['papr']],['kok','Kokos',['kokm','kokos']],['tof','Tofu a sója',['tofu','soja']],['lil','Lilek a cuketa',['lilek','cuk']],['dyn','Dýně a batáty',['dyne','bat']],['kys','Kyselé okurky a zelí',['kysok','kysz']],['avo','Avokádo',['avo']],['ore','Ořechy a semínka',['vlas','mand','chia','arasm']],['ovo','Ovoce ve slaném jídle',['ananas']],['pal','Pikantní jídla',null],['sla','Sladká hlavní jídla',null],['pol','Polévky jako hlavní jídlo',null]];
 const STAPLES=['olej','sul','cib','cesn','mouka','cukr','ryze','test','oves','vejce','maslo','mleko','pass','soja','med','strou'];
 const B=(id,name,cat,serv,time,ings,steps,tg,eq)=>({id,name,cat,serv,time,ings:ings.map(([f,g])=>({f,g})),steps,tg:tg?tg.split(' '):[],eq:eq?eq.split(' '):[]});
@@ -477,7 +492,9 @@ function renderPlan(){
   const a=x=>nd?fmt(sum[x]/nd):'–';
   const bud=P.nob?'':`<div class="bud"><div class="dh"><b>Nákup na týden</b><span class="${wc>P.bud*1.02?'over-t':'ok-t'}"><b>~${kc(wc)}</b> z ${kc(P.bud)}</span></div>${bbar(wc,P.bud)}<div class="note">${wc>P.bud*1.02?`O ${kc(wc-P.bud)} přes rozpočet. Zkus vyměnit dražší jídla (⟳).`:`Zbývá ${kc(Math.max(0,P.bud-wc))}.`} Ceny jsou orientační, bez surovin, které máš doma.</div></div>`;
   const fr=gfrac(P.meals),cal=P.cal?`${fr<1?`<p class="note" style="margin:0 0 6px">Kalorický cíl je přepočtený na plánovaná jídla (${Math.round(fr*100)} % denního příjmu).</p>`:''}<div class="sum"><div><b>${a('k')}</b><span>kcal denně z ${fmt(G.k)}</span></div><div><b>${a('p')} g</b><span>bílkoviny z ${fmt(G.p)}</span></div><div><b>${a('c')} g</b><span>sacharidy z ${fmt(G.c)}</span></div><div><b>${a('f')} g</b><span>tuky z ${fmt(G.f)}</span></div></div>`:'';
-  return `${bud}${cal}<div class="tools"><button class="btn" data-act="gen">Naplánovat týden</button><button class="btn ghost" data-act="clear">Vyčistit týden</button></div>${p.items.length?'':'<p class="empty">Tento týden je zatím prázdný. Klepni na „Naplánovat týden“ a Miska ho vyplní podle tvých předvoleb.</p>'}${days}`}
+  const wd=new Date().getDay(),nx=new Date(cur);nx.setDate(nx.getDate()+7);const nxe=new Date(nx);nxe.setDate(nxe.getDate()+6);
+  const wkd=+cur===+monday(new Date())&&(wd===6||wd===0)?`<div class="warn">Je víkend, tenhle týden už skoro končí. ${(get('w_'+ymd(nx))||{items:[]}).items.length?'Příští týden už máš naplánovaný.':'Chceš rovnou naplánovat příští týden?'}<br><button class="btn sm" data-act="nextwk" data-g="1">${(get('w_'+ymd(nx))||{items:[]}).items.length?'Ukázat':'Naplánovat'} příští týden (${dm(nx)} – ${dm(nxe)})</button></div>`:'';
+  return `${wkd}${bud}${cal}<div class="tools"><button class="btn" data-act="gen">Naplánovat týden</button><button class="btn ghost" data-act="clear">Vyčistit týden</button></div>${p.items.length?'':'<p class="empty">Tento týden je zatím prázdný. Klepni na „Naplánovat týden“ a Miska ho vyplní podle tvých předvoleb.</p>'}${days}`}
 
 function pickSheet(d,s,all){
   const P=prefs(),M=meta();
@@ -608,28 +625,45 @@ function edRecipe(){return{id:ed.id,name:ed.name.trim()||'Bez názvu',cat:ed.cat
 function prevEd(){const el=$('#eprev');if(!el)return;const r=edRecipe();delete NC[r.id];delete CC[r.id];const n=nutri(r),c=cost(r);delete NC[r.id];delete CC[r.id];el.innerHTML=`<div><b>${fmt(n.k)}</b><span>kcal/porce</span></div><div><b>${fmt(n.p)} g</b><span>bílkoviny</span></div><div><b>${fmt(n.c)} g</b><span>sacharidy</span></div><div><b>${kc(c)}</b><span>na porci</span></div>`}
 
 /* ---------- Nákup ---------- */
+// u aktuálního týdne počítám jen dny od dneška
+const DACC=['pondělí','úterý','středu','čtvrtek','pátek','sobotu','neděli'];
+const fromDay=()=>{const t=monday(new Date());return +cur===+t?(new Date().getDay()+6)%7:0};
 function shopItems(){
-  const H=hh(prefs()),m={};plan().items.forEach(x=>{const r=recipe(x.r);if(!r)return;const k=x.q*H/Math.max(1,+r.serv||1);
+  const H=hh(prefs()),m={},fd=fromDay();plan().items.filter(x=>x.d>=fd).forEach(x=>{const r=recipe(x.r);if(!r)return;const k=x.q*H/Math.max(1,+r.serv||1);
     (r.ings||[]).forEach(i=>{const f=i.f&&F[i.f];const key=f?f.id:'c:'+(i.n||'').toLowerCase();if(!m[key])m[key]={key,n:f?f.n:i.n,cat:f?f.cat:'x',g:0,f:i.f,pr:f?price(f.id):(+i.pr||0)};m[key].g+=(+i.g||0)*k})});
-  return Object.values(m).map(i=>({...i,g:Math.ceil(i.g/5)*5,kc:Math.ceil(i.g/5)*5*i.pr/1000}))}
+  return Object.values(m).map(i=>{const g=Math.ceil(i.g/5)*5,b=buy(i.f,g);return {...i,g,b,kc:b.g*i.pr/1000}})}
+// kolik opravdu koupit: celá balení, celé kusy, volně vážené po 100 g
+function buy(f,g){const pk=f&&PACK[f];if(pk){const n=Math.max(1,Math.ceil(g/pk[0]-.02));return{g:n*pk[0],t:`${n}× ${pk[1]||fmtG(pk[0])}`}}
+  const fo=f&&F[f];if(fo&&fo.pc){const n=Math.max(1,Math.ceil(g/fo.pc-.05));return{g:n*fo.pc,t:`${n} ks`}}
+  if(f){const r=Math.max(100,Math.ceil(g/100)*100);return{g:r,t:fmtG(r)}}return{g,t:fmtG(g)}}
+const fmtG=g=>g>=1000?(g/1000).toLocaleString('cs-CZ',{maximumFractionDigits:2})+' kg':fmt(g)+' g';
+// běžná balení v obchodě [gramy, popis]
+const PACK={oves:[500],ryze:[1000],test:[500],chleb:[500,'bochník 500 g'],tort:[250,'balení 4 ks'],quin:[500],kusk:[500],bram:[1000,'1 kg'],kure:[500],krut:[500],hov:[500],vep:[500],los:[250],tun:[130,'plechovka 130 g'],sunka:[100],vejce:[550,'balení 10 ks'],
+  rjog:[140,'kelímek 140 g'],bjog:[150,'kelímek 150 g'],tvar:[250],cott:[180],mleko:[1000,'1 l'],eidam:[100],mozz:[125],parm:[100],maslo:[250],olej:[500,'0,5 l'],arasm:[350],mand:[100],chia:[200],bor:[125],jah:[250],
+  brok:[500,'1 růžice'],spen:[200],salat:[500,'1 hlávka'],zamp:[250],kuk:[285,'plechovka'],cizr:[400,'plechovka 400 g'],cocka:[500],faz:[400,'plechovka 400 g'],kokm:[400,'plechovka 400 ml'],pass:[500],med:[500],whey:[1000],cokol:[100],soja:[150,'lahev 150 ml'],pesto:[190,'sklenice 190 g'],
+  mrazz:[400],mouka:[1000],smet:[200],kysz:[500],knedl:[400],plec:[500],steh:[500],hovz:[500],tresk:[400],tofu:[180],feta:[250],kefir:[500],pohan:[500],bulg:[500],zito:[450,'bochník 450 g'],hrach:[400],fazl:[400],celer:[500,'1 bulva'],prot:[140],vlas:[100],strou:[500],gnoc:[500],nudl:[250],
+  kysok:[670,'sklenice'],cukr:[1000],zaks:[200],smsl:[250],skyr:[140,'kelímek 140 g'],krkov:[500],mlvep:[500],mlmix:[500],slan:[100],pstr:[250],krev:[200],makr:[250],cocz:[500],hrachs:[500],jahl:[500],kroup:[500],polent:[500],krup:[500],lasag:[500],pizzat:[400],toast:[500],musli:[500],vajnud:[250],
+  zeli:[1000,'1 hlávka'],mrazov:[300],rozin:[100],kokos:[100],kakao:[100],hum:[200],ananas:[565,'plechovka']};
 function renderShop(){
   const P=prefs(),sd=get('s_'+wk())||{ck:{},ex:[]},all=shopItems(),pan=new Set(P.pan);
   const it=all.filter(i=>!(i.f&&pan.has(i.f))),home=all.filter(i=>i.f&&pan.has(i.f));
-  const total=it.reduce((a,i)=>a+i.kc,0),left=it.filter(i=>!sd.ck[i.key]).reduce((a,i)=>a+i.kc,0);
+  const use=it.reduce((a,i)=>a+i.g*i.pr/1000,0),total=it.reduce((a,i)=>a+i.kc,0),left=it.filter(i=>!sd.ck[i.key]).reduce((a,i)=>a+i.kc,0);
   const groups=Object.keys(CATS).map(c=>{const li=it.filter(i=>i.cat===c).sort((a,b)=>a.n.localeCompare(b.n,'cs'));if(!li.length)return '';
-    return `<div class="grp"><h3>${CATS[c]}</h3>${li.map(i=>{const k=!!sd.ck[i.key];return `<label class="chk${k?' done':''}"><input type="checkbox" data-act="ck" data-k="${esc(i.key)}"${k?' checked':''} aria-label="Koupeno: ${esc(i.n)}"><span>${esc(i.n)}${i.f?akTag(i.f):''}<br><em>${amount({f:i.f,g:i.g})}${i.f&&akce(i.f)?` · ${esc(akce(i.f)[1])}`:''}</em></span><span class="cz">${i.pr?'~'+kc(i.kc):''}</span>${i.f?`<button class="pz" data-act="pan" data-f="${i.f}" aria-label="Mám doma pořád" title="Mám doma pořád">🏠</button>`:''}</label>`}).join('')}</div>`}).join('');
+    return `<div class="grp"><h3>${CATS[c]}</h3>${li.map(i=>{const k=!!sd.ck[i.key];return `<label class="chk${k?' done':''}"><input type="checkbox" data-act="ck" data-k="${esc(i.key)}"${k?' checked':''} aria-label="Koupeno: ${esc(i.n)}"><span>${esc(i.n)}${i.f?akTag(i.f):''}<br><em>koupit ${i.b.t}${i.b.g>i.g*1.05?` (do receptů ${fmtG(i.g)})`:''}${i.f&&akce(i.f)?` · ${esc(akce(i.f)[1])}`:''}</em></span><span class="cz">${i.pr?'~'+kc(i.kc):''}</span>${i.f?`<button class="pz" data-act="pan" data-f="${i.f}" aria-label="Mám doma pořád" title="Mám doma pořád">🏠</button>`:''}</label>`}).join('')}</div>`}).join('');
   const ex=(sd.ex||[]).map((e,ix)=>`<div class="chk${e.ck?' done':''}"><input type="checkbox" data-act="exck" data-i="${ix}"${e.ck?' checked':''} aria-label="Koupeno"><span>${esc(e.t)}</span><button class="x" data-act="exrm" data-i="${ix}" aria-label="Odebrat">×</button></div>`).join('');
   const hm=home.length?`<div class="grp"><h3>Mám doma</h3><p class="note" style="margin:0 0 4px">Tyhle suroviny nepočítám do nákupu ani do ceny.</p>${home.map(i=>`<div class="chk done"><span>${esc(i.n)} · ${amount({f:i.f,g:i.g})}</span><button class="btn ghost sm" data-act="pan" data-f="${i.f}">Koupit</button></div>`).join('')}</div>`:'';
-  const cmp=it.length?STORES.map(([k,n])=>[n,it.reduce((a,i)=>a+i.g*(i.f?priceIn(i.f,k):i.pr)/1000,0),k]).sort((a,b)=>a[1]-b[1]):[];
-  const AL=P.store&&AK&&AK.st&&AK.st[P.store]?Object.entries(AK.st[P.store]).filter(([f])=>F[f]).sort((a,b)=>F[a[0]].n.localeCompare(F[b[0]].n,'cs')):[];
+  const cmp=it.length?STORES.map(([k,n])=>[n,it.reduce((a,i)=>a+i.b.g*(i.f?priceIn(i.f,k):i.pr)/1000,0),k]).sort((a,b)=>a[1]-b[1]):[];
+  const AL=P.store&&AK&&AK.st&&AK.st[P.store]?Object.entries(AK.st[P.store]).filter(([f,a])=>F[f]&&akOk(a)).sort((a,b)=>F[a[0]].n.localeCompare(F[b[0]].n,'cs')):[];
   const inList=new Set(it.map(i=>i.f));
-  const akc=P.store?`<details class="bud"><summary><b>V akci ${storeIn(P.store)}</b> <span class="note">(${AL.length} surovin${AK&&AK.upd?`, letáky z ${esc(AK.upd)}`:''})</span></summary>${AL.length?AL.map(([f,a])=>`<div class="ing"><span>${esc(a[1])}${inList.has(f)?' <span class="tag g">v seznamu</span>':''}<br><small class="note">${a[3]?'platí do '+esc(a[3]):''}</small></span><em>${fmt(a[0])} Kč/kg${a[2]?` (${a[2]} %)`:''}</em></div>`).join(''):'<p class="note">Pro tento obchod teď nemám žádné akce na suroviny z receptů.</p>'}<p class="note">Akce jsou z letáků na kupi.cz, ceny se mohou lišit podle pobočky a některé platí jen s věrnostní kartou.</p></details>`:'';
-  const storeChips=`<div class="chips">${STORES.map(([k,n])=>`<button class="chip${P.store===k?' on':''}" data-act="setstore" data-v="${k}">${n}</button>`).join('')}<button class="chip${P.store?'':' on'}" data-act="setstore" data-v="">Jakýkoli</button></div>`;
-  return `${storeChips}${it.length?`<div class="bud"><div class="dh"><b>Nákup${P.store?' '+storeIn(P.store):''}</b><span><b>~${kc(total)}</b>${P.nob?'':` z ${kc(P.bud)}`}</span></div>${P.nob?'':bbar(total,P.bud)}<div class="note">Zbývá koupit za ~${kc(left)}. Ceny jsou orientační, upravíš je v záložce Já.</div>${cmp.length?`<div class="note" style="margin-top:6px">Stejný nákup jinde: ${cmp.map(([n,v,k])=>`${k===P.store?'<b>':''}${n} ~${kc(v)}${k===P.store?'</b>':''}`).join(' · ')}</div>`:''}</div>`:''}${akc}
+  const akc=P.store?`<details class="bud"><summary><b>V akci ${storeIn(P.store)}</b> <span class="note">(${AL.length} surovin${AK&&AK.upd?`, letáky z ${esc(AK.upd)}`:''})</span></summary>${AL.length?AL.map(([f,a])=>`<div class="ing"><span>${esc(a[1])}${inList.has(f)?' <span class="tag g">v seznamu</span>':''}<br><small class="note">${akDate(a[4])&&akDate(a[4])>new Date()?'od '+esc(a[4])+' ':''}${a[3]?'platí do '+esc(a[3]):''}${akSoon(a)?' · <b>skončí dřív než týden</b>':''}</small></span><em>${fmt(a[0])} Kč/kg${a[2]?` (${a[2]} %)`:''}</em></div>`).join(''):'<p class="note">Pro tento obchod teď nemám žádné akce na suroviny z receptů.</p>'}<p class="note">Akce jsou z letáků na kupi.cz, ceny se mohou lišit podle pobočky a některé platí jen s věrnostní kartou.</p></details>`:'';
+  const fd=fromDay(),soon=it.filter(i=>i.f&&akce(i.f)&&akSoon(akce(i.f)));
+  const tops=[akStale()?`<div class="warn">${akStale()}</div>`:'',fd>0&&fd<7?`<div class="warn">Nákup počítám jen na ${fd===6?'neděli':DACC[fd]+' až neděli'}, dny, které už proběhly, vynechávám.${(new Date().getDay()%6===0)?'<br><button class="btn sm" data-act="nextwk">Nakoupit na příští týden</button>':''}</div>`:'',soon.length?`<div class="warn">${soon.length===1?'1 akce':soon.length<5?soon.length+' akce':soon.length+' akcí'} v seznamu skončí dřív než týden: ${soon.slice(0,4).map(i=>`${esc(i.n)} (do ${esc(akce(i.f)[3])})`).join(', ')}${soon.length>4?' a další označené v seznamu':''}. Tyhle věci kup hned.</div>`:''].join('');
+  const storeChips=tops+`<div class="chips">${STORES.map(([k,n])=>`<button class="chip${P.store===k?' on':''}" data-act="setstore" data-v="${k}">${n}</button>`).join('')}<button class="chip${P.store?'':' on'}" data-act="setstore" data-v="">Jakýkoli</button></div>`;
+  return `${storeChips}${it.length?`<div class="bud"><div class="dh"><b>Nákup${P.store?' '+storeIn(P.store):''}</b><span><b>~${kc(use)}</b>${P.nob?'':` z ${kc(P.bud)}`}</span></div>${P.nob?'':bbar(use,P.bud)}<div class="note">Tolik spotřebuješ do jídel. U pokladny zaplatíš za celá balení ~${kc(total)}, zbytek ti zůstane doma na další týdny. Zbývá koupit za ~${kc(left)}. Ceny jsou orientační, upravíš je v záložce Já.</div>${cmp.length?`<div class="note" style="margin-top:6px">Stejný nákup jinde: ${cmp.map(([n,v,k])=>`${k===P.store?'<b>':''}${n} ~${kc(v)}${k===P.store?'</b>':''}`).join(' · ')}</div>`:''}</div>`:''}${akc}
   <div class="tools"><button class="btn" data-act="copy">Zkopírovat seznam</button><button class="btn ghost" data-act="unck">Odškrtnout vše</button></div>
   ${groups||'<p class="empty">Seznam je prázdný. Naplánuj jídla na tento týden a suroviny se sem sečtou samy.</p>'}
   <div class="grp"><h3>Další položky</h3>${ex}<form id="exf" class="tools" style="margin-top:8px"><input id="ext" placeholder="Např. toaletní papír" autocomplete="off"><button class="btn alt">Přidat</button></form></div>
-  ${hm}<p class="note">Množství jsou sečtená z receptů v plánu pro celou domácnost (${String(hh(P)).replace('.',',')} ${porce(Math.ceil(hh(P)))}) a zaokrouhlená nahoru na 5 g. 🏠 přesune surovinu mezi věci, které máš doma pořád.</p>`}
+  ${hm}<p class="note">Množství jsou sečtená z receptů v plánu pro celou domácnost (${String(hh(P)).replace('.',',')} ${porce(Math.ceil(hh(P)))}) a cena je za celá balení, která koupíš, takže je o něco vyšší než cena jídel v plánu a část ti zbyde. 🏠 přesune surovinu mezi věci, které máš doma pořád.</p>`}
 const saveShop=sd=>put('s_'+wk(),sd);
 
 /* ---------- Já ---------- */
@@ -774,7 +808,8 @@ document.addEventListener('click',async e=>{
     else if(act==='wcal'){wizRead();P.cal=a.v==='1';drawWiz()}
     return}
   if(act==='close')closeSheet();
-  else if(act==='wk'){cur.setDate(cur.getDate()+7*+a.d);render()}
+  else if(act==='wk'){cur.setDate(cur.getDate()+7*+a.d);CC={};render()}
+  else if(act==='nextwk'){cur=monday(new Date());cur.setDate(cur.getDate()+7);CC={};const P=prefs();if(a.g&&!plan().items.length){location.hash='#plan';render();generate('all',P.days,P.meals)}else render()}
   else if(act==='wizgo')openWiz(+a.step,false);
   else if(act==='pick')pickSheet(+a.d,a.s,false);
   else if(act==='pickslot')pickSheet(+a.d,a.s,false);
@@ -808,7 +843,7 @@ document.addEventListener('click',async e=>{
   else if(act==='eadd'){ed.ings.push({n:'',g:100});drawEd();const ins=document.querySelectorAll('#eings input[data-e="n"]');ins[ins.length-1]?.focus()}
   else if(act==='erm'){ed.ings.splice(+a.i,1);drawEd()}
   else if(act==='esave'){const r=edRecipe();if(!ed.name.trim()){$('#en').focus();toast('Doplň název receptu');return}put('r_'+r.id,r);ed=null;closeSheet();render();toast('Recept uložen')}
-  else if(act==='copy'){const sd=get('s_'+wk())||{ck:{},ex:[]},pan=new Set(prefs().pan);const li=shopItems().filter(i=>!sd.ck[i.key]&&!(i.f&&pan.has(i.f)));const txt=['Nákup '+wkLabel(),...li.map(i=>'• '+i.n+' – '+amount({f:i.f,g:i.g})+(i.pr?` (~${kc(i.kc)})`:'')),...(sd.ex||[]).filter(e=>!e.ck).map(e=>'• '+e.t),'',`Celkem ~${kc(li.reduce((a,i)=>a+i.kc,0))}`].join('\n');
+  else if(act==='copy'){const sd=get('s_'+wk())||{ck:{},ex:[]},pan=new Set(prefs().pan);const li=shopItems().filter(i=>!sd.ck[i.key]&&!(i.f&&pan.has(i.f)));const txt=['Nákup '+wkLabel(),...li.map(i=>'• '+i.n+' – '+i.b.t+(i.pr?` (~${kc(i.kc)})`:'')),...(sd.ex||[]).filter(e=>!e.ck).map(e=>'• '+e.t),'',`Celkem ~${kc(li.reduce((a,i)=>a+i.kc,0))}`].join('\n');
     try{await navigator.clipboard.writeText(txt);toast('Seznam zkopírován')}catch(err){openSheet(`<div class="shd"><h2>Seznam</h2>${X}</div><textarea rows="14">${esc(txt)}</textarea><p class="note">Označ text a zkopíruj ho.</p>`)}}
   else if(act==='unck'){const sd=get('s_'+wk())||{ck:{},ex:[]};sd.ck={};(sd.ex||[]).forEach(x=>x.ck=false);saveShop(sd);render()}
   else if(act==='exrm'){const sd=get('s_'+wk());sd.ex.splice(+a.i,1);saveShop(sd);render()}

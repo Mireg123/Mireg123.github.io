@@ -1,5 +1,5 @@
 {
- "upd": "11. 12. 2026",
+ "upd": "12. 12. 2026",
  "src": "kupi.cz",
  "st": {
   "kaufland": {
@@ -9,9 +9,15 @@
     null,
     "13. 12."
    ],
+   "krkov": [
+    92.9,
+    "Vepřová krkovice bez kosti",
+    null,
+    "15. 12."
+   ],
    "steh": [
-    84.9,
-    "Kuřecí stehna",
+    129.9,
+    "Kuřecí stehenní řízky",
     null,
     "15. 12."
    ],
@@ -27,15 +33,21 @@
     null,
     "15. 12."
    ],
-   "bjog": [
-    29.8,
-    "Bílý jogurt selský Hollandia 500 g",
+   "smsl": [
+    99.5,
+    "Smetana ke šlehání Olma 33 % 200 g",
     null,
     "15. 12."
    ],
    "mleko": [
     9.9,
     "Mléko trvanlivé Pragolaktos 1,5 %",
+    null,
+    "15. 12."
+   ],
+   "bjog": [
+    29.8,
+    "Bílý jogurt selský Hollandia 500 g",
     null,
     "15. 12."
    ],
@@ -57,9 +69,22 @@
     -37,
     "13. 12."
    ],
+   "jah": [
+    259.6,
+    "Jahody 250 g",
+    null,
+    "13. 12."
+   ],
    "raj": [
     39.9,
     "Rajčata keříková",
+    null,
+    "15. 12.",
+    "14. 12."
+   ],
+   "citr": [
+    66.4,
+    "Citrony 0,45 kg",
     null,
     "15. 12."
    ],
@@ -69,15 +94,21 @@
     -37,
     "15. 12."
    ],
+   "olej": [
+    239.8,
+    "Olivový olej extra panenský 0,5 l",
+    null,
+    "15. 12."
+   ],
    "test": [
     49.8,
     "Těstoviny semolinové Adriana 500 g",
     null,
     "15. 12."
    ],
-   "olej": [
-    239.8,
-    "Olivový olej extra panenský 0,5 l",
+   "kysok": [
+    40.1,
+    "Okurky K-Classic 670 g",
     null,
     "15. 12."
    ]
@@ -89,9 +120,9 @@
     -40,
     "13. 12."
    ],
-   "steh": [
+   "krkov": [
     74.9,
-    "Kuřecí stehna",
+    "Vepřová krkovice bez kosti",
     null,
     "13. 12."
    ],
@@ -100,6 +131,13 @@
     "Losos filety 8× 125 g",
     null,
     "13. 12."
+   ],
+   "krut": [
+    179.9,
+    "Krůtí prsa",
+    null,
+    "24. 12.",
+    "14. 12."
    ],
    "rjog": [
     106.4,
@@ -118,18 +156,84 @@
     "Chléb žitný 450 g",
     -20,
     "13. 12."
+   ],
+   "pomer": [
+    22.45,
+    "Pomeranče 2 kg (s Lidl Plus)",
+    -43,
+    "13. 12."
+   ],
+   "hermel": [
+    249.6,
+    "Hermelín Král sýrů 2× 120 g",
+    null,
+    "13. 12."
+   ],
+   "olej": [
+    239.9,
+    "Olivový olej extra panenský 0,75 l",
+    null,
+    "13. 12."
+   ],
+   "papr": [
+    69.9,
+    "Paprika červená",
+    -30,
+    "16. 12.",
+    "14. 12."
+   ],
+   "mouka": [
+    19.95,
+    "Mouka Babiččina volba 2 kg",
+    null,
+    "16. 12.",
+    "14. 12."
+   ],
+   "mrk": [
+    14.9,
+    "Mrkev",
+    -40,
+    "24. 12.",
+    "17. 12."
+   ],
+   "bjog": [
+    54.9,
+    "Bílý jogurt selský Hollandia 1 kg",
+    null,
+    "20. 12.",
+    "17. 12."
+   ],
+   "kuk": [
+    94.2,
+    "Kukuřice Bonduelle 3× 212 ml",
+    null,
+    "20. 12.",
+    "17. 12."
+   ],
+   "kysok": [
+    57.5,
+    "Okurky Znojmia 520 g",
+    null,
+    "20. 12.",
+    "17. 12."
    ]
   },
   "penny": {
    "los": [
     199,
-    "Losos filety",
+    "Losos filety s kůží",
     null,
-    "do vyprodání"
+    "15. 12."
    ],
    "vep": [
     129.9,
     "Vepřová panenka",
+    null,
+    "13. 12."
+   ],
+   "krkov": [
+    99.9,
+    "Vepřová krkovice bez kosti",
     null,
     "13. 12."
    ],
@@ -143,6 +247,12 @@
     33.8,
     "Bílý jogurt selský Hollandia 500 g",
     -43,
+    "15. 12."
+   ],
+   "smsl": [
+    99.5,
+    "Smetana ke šlehání Kunín 31 % 200 g",
+    -46,
     "15. 12."
    ],
    "raj": [
@@ -169,6 +279,12 @@
     null,
     "13. 12."
    ],
+   "kvet": [
+    49.9,
+    "Květák (39,90 Kč/ks)",
+    -42,
+    "13. 12."
+   ],
    "salat": [
     62.3,
     "Salát ledový (24,90 Kč/ks)",
@@ -179,6 +295,13 @@
     59.9,
     "Paprika bílá",
     -33,
+    "15. 12.",
+    "14. 12."
+   ],
+   "kysok": [
+    53.7,
+    "Okurky Znojmia 520 g",
+    null,
     "15. 12."
    ]
   },
@@ -197,9 +320,16 @@
    ],
    "mleko": [
     9.9,
-    "Mléko trvanlivé Madeta 1,5 % (14.–15. 12.)",
+    "Mléko trvanlivé Madeta 1,5 %",
     -60,
-    "15. 12."
+    "15. 12.",
+    "14. 12."
+   ],
+   "hermel": [
+    314.5,
+    "Hermelín Sedlčanský 200 g",
+    -30,
+    "31. 12."
    ],
    "mozz": [
     199.2,
@@ -236,26 +366,38 @@
     "Olivový olej extra panenský 500 ml",
     -36,
     "15. 12."
+   ],
+   "kuk": [
+    102.6,
+    "Kukuřice Bonduelle 340 g",
+    null,
+    "15. 12."
+   ],
+   "kysok": [
+    71,
+    "Okurky Znojmia 520 g",
+    null,
+    "15. 12."
    ]
   },
   "albert": {
    "los": [
     289,
-    "Losos filety",
+    "Losos filety s kůží",
     -45,
     "15. 12."
    ],
    "hovz": [
-    299,
-    "Hovězí kýta zadní bez kosti",
-    -23,
+    249,
+    "Hovězí přední bez kosti (kližka)",
+    -16,
     "15. 12."
    ],
    "mleko": [
-    8.9,
-    "Mléko trvanlivé Madeta 1,5 % (do 13. 12.)",
-    -64,
-    "13. 12."
+    11.9,
+    "Mléko trvanlivé Madeta 1,5 %",
+    -52,
+    "15. 12."
    ],
    "maslo": [
     199.6,
@@ -267,6 +409,18 @@
     199.2,
     "Mozzarella Galbani 125 g",
     -39,
+    "15. 12."
+   ],
+   "smsl": [
+    99.5,
+    "Smetana ke šlehání Kunín 31 % 200 g",
+    -50,
+    "15. 12."
+   ],
+   "hermel": [
+    299.5,
+    "Hermelín Sedlčanský 2× 100 g",
+    -33,
     "15. 12."
    ],
    "banan": [
@@ -303,6 +457,18 @@
     12.9,
     "Cukr krupice Vrbátky",
     -35,
+    "15. 12."
+   ],
+   "kuk": [
+    102.6,
+    "Kukuřice Bonduelle 340 g",
+    -36,
+    "15. 12."
+   ],
+   "kysok": [
+    70,
+    "Okurky Efko 670 g",
+    -44,
     "15. 12."
    ]
   }
