@@ -1,252 +1,198 @@
 {
- "upd": "16. 12. 2026",
+ "upd": "21. 12. 2026",
  "src": "kupi.cz",
  "st": {
   "kaufland": {
-   "bor": [
-    359.2,
-    "Borůvky kanadské",
+   "klob": [
+    109.9,
+    "Vinná klobása K-Mistři od Fochu z Modletic",
     null,
-    "20. 12.",
-    null,
-    125,
-    "44,90 Kč / 125 g"
-   ],
-   "brok": [
-    55.8,
-    "Brokolice",
-    null,
-    "20. 12.",
-    null,
-    500,
-    "27,90 Kč / 500 g"
-   ],
-   "cukr": [
-    14.9,
-    "Cukr krystal Korunní",
-    null,
-    "20. 12.",
+    "27. 12.",
     null,
     1000,
-    "14,90 Kč / 1 kg"
+    "109,90 Kč / 1 kg"
    ],
-   "jarc": [
-    129.0,
-    "Jarní cibulka svazek (12,90 Kč / ks)",
+   "krkov": [
+    92.9,
+    "Vepřová krkovice bez kosti K-Mistři od Fochu z Modletic",
     null,
-    "20. 12.",
+    "27. 12.",
+    null,
+    1000,
+    "92,90 Kč / 1 kg"
+   ],
+   "sunka": [
+    159.0,
+    "Šunka výběrová Bohemia Chodura (pult)",
+    null,
+    "27. 12.",
     null,
     100,
-    "12,90 Kč / ks"
+    "15,90 Kč / 100 g"
+   ],
+   "kure": [
+    99.9,
+    "Kuřecí prsní řízky (s Kaufland Card XTRA 89,90 Kč)",
+    null,
+    "24. 12.",
+    null,
+    1000,
+    "99,90 Kč / 1 kg"
+   ],
+   "steh": [
+    119.9,
+    "Kuřecí stehenní řízky",
+    null,
+    "27. 12.",
+    null,
+    1000,
+    "119,90 Kč / 1 kg"
    ],
    "los": [
     279.0,
     "Losos obecný filety",
     null,
-    "20. 12.",
+    "24. 12.",
     null,
     100,
     "27,90 Kč / 100 g"
    ],
+   "eidam": [
+    99.0,
+    "Sýr Eidam 30% K-Jarmark (pult)",
+    null,
+    "27. 12.",
+    null,
+    100,
+    "9,90 Kč / 100 g"
+   ],
    "mleko": [
-    9.9,
-    "Mléko trvanlivé Pragolaktos 1,5 % (od 12 ks, jinak 10,90 Kč)",
+    10.9,
+    "Mléko trvanlivé Pragolaktos 1,5 % (s Card XTRA 9,90 Kč)",
     null,
-    "20. 12.",
-    "18. 12.",
+    "27. 12.",
+    "23. 12.",
     1000,
-    "9,90 Kč / 1 l"
+    "10,90 Kč / 1 l"
    ],
-   "mozz": [
-    175.2,
-    "Sýr Mozzarella Galbani",
+   "smsl": [
+    99.5,
+    "Smetana ke šlehání 31 % Kunín",
     null,
-    "20. 12.",
+    "22. 12.",
     null,
-    125,
-    "21,90 Kč / 125 g"
+    200,
+    "19,90 Kč / 200 g"
    ],
-   "okur": [
-    54.7,
-    "Okurka salátová hadovka (21,90 Kč / ks)",
+   "banan": [
+    19.9,
+    "Banány",
     null,
-    "20. 12.",
-    null,
-    400,
-    "21,90 Kč / ks"
+    "27. 12.",
+    "23. 12.",
+    1000,
+    "19,90 Kč / 1 kg"
    ],
-   "papr": [
-    89.8,
-    "Paprika mix",
+   "bram": [
+    14.0,
+    "Brambory salátové K-Jarmark",
     null,
-    "20. 12.",
+    "27. 12.",
     null,
-    500,
-    "44,90 Kč / 500 g"
+    5000,
+    "69,90 Kč / 5 kg"
    ],
-   "raj": [
-    79.6,
-    "Rajčata cherry Roma",
+   "jah": [
+    259.6,
+    "Jahody",
     null,
-    "20. 12.",
+    "27. 12.",
     null,
     250,
-    "19,90 Kč / 250 g"
+    "64,90 Kč / 250 g"
    ],
-   "rjog": [
-    79.9,
-    "Bílý jogurt řecký 0 % Milko",
+   "citr": [
+    43.8,
+    "Citrony",
     null,
-    "20. 12.",
-    null,
-    1000,
-    "79,90 Kč / 1000 g"
-   ],
-   "ryze": [
-    35.0,
-    "Rýže jasmínová Menu Gold",
-    null,
-    "20. 12.",
-    "18. 12.",
-    2000,
-    "69,90 Kč / 2 kg"
-   ],
-   "strou": [
-    33.8,
-    "Strouhanka K-Classic",
-    null,
-    "20. 12.",
+    "27. 12.",
     null,
     500,
-    "16,90 Kč / 500 g"
+    "21,90 Kč / 0,5 kg"
    ],
-   "tun": [
-    228.8,
-    "Tuňák Exclusive Franz Josef Kaiser",
+   "salat": [
+    43.8,
+    "Salát ledový (21,90 Kč / ks)",
+    -37,
+    "27. 12.",
     null,
-    "20. 12.",
+    500,
+    "21,90 Kč / ks"
+   ],
+   "test": [
+    59.8,
+    "Těstoviny Panzani (s Card XTRA 24,90 Kč)",
     null,
-    170,
-    "38,90 Kč / 170 g"
+    "27. 12.",
+    null,
+    500,
+    "29,90 Kč / 500 g"
    ]
   },
   "lidl": {
-   "avo": [
-    99.5,
-    "Avokádo (19,90 Kč / ks)",
-    -42,
-    "20. 12.",
-    "17. 12.",
-    200,
-    "19,90 Kč / ks"
-   ],
-   "bjog": [
-    54.9,
-    "Bílý jogurt selský Hollandia",
+   "kure": [
+    99.9,
+    "Kuřecí prsní řízky (v části letáků 89,90 Kč)",
     null,
-    "20. 12.",
-    "17. 12.",
-    1000,
-    "54,90 Kč / 1000 g"
-   ],
-   "bram": [
-    10.0,
-    "Salátové brambory",
-    -50,
-    "20. 12.",
-    "17. 12.",
-    5000,
-    "49,90 Kč / 5 kg"
-   ],
-   "celer": [
-    14.9,
-    "Celer bulva",
-    -50,
     "24. 12.",
-    "17. 12.",
-    1000,
-    "14,90 Kč / 1 kg"
-   ],
-   "cukr": [
-    9.9,
-    "Cukr krystal Belbake (Lidl Plus)",
-    -33,
-    "16. 12.",
     null,
     1000,
-    "9,90 Kč / 1 kg"
+    "99,90 Kč / 1 kg"
    ],
-   "eidam": [
-    199.0,
-    "Sýr Eidam Jihočeský 30 % Madeta",
+   "krkov": [
+    74.9,
+    "Vepřová krkovice bez kosti (jen v neděli)",
     null,
-    "16. 12.",
-    null,
-    100,
-    "19,90 Kč / 100 g"
+    "27. 12.",
+    "27. 12.",
+    1000,
+    "74,90 Kč / 1 kg"
    ],
-   "feta": [
-    149.8,
-    "Balkánský sýr Pilos 3× 200 g",
+   "plec": [
+    59.9,
+    "Vepřová plec bez kosti",
     null,
-    "16. 12.",
+    "24. 12.",
     null,
-    600,
-    "89,90 Kč / 3× 200 g"
+    1000,
+    "59,90 Kč / 1 kg"
    ],
    "krut": [
     179.9,
     "Krůtí prsa",
     null,
     "24. 12.",
-    "17. 12.",
+    null,
     1000,
     "179,90 Kč / 1 kg"
    ],
-   "kuk": [
-    94.2,
-    "Kukuřice sterilovaná Gold Bonduelle 3× 212 ml",
-    null,
-    "20. 12.",
-    "17. 12.",
-    636,
-    "59,90 Kč / 3x 212 ml"
-   ],
-   "kure": [
-    99.9,
-    "Kuřecí prsní řízky",
-    null,
-    "24. 12.",
-    "17. 12.",
-    1000,
-    "99,90 Kč / 1 kg"
-   ],
-   "kysok": [
-    57.5,
-    "Okurky Znojmia",
-    null,
-    "20. 12.",
-    "17. 12.",
-    520,
-    "29,90 Kč / 520 g"
-   ],
    "los": [
-    289.0,
-    "Losos obecný filety",
+    269.0,
+    "Losos obecný filety s kůží",
     null,
     "24. 12.",
     null,
     100,
-    "28,90 Kč / 100 g"
+    "26,90 Kč / 100 g"
    ],
-   "maslo": [
-    99.6,
-    "Máslo Milkpol",
+   "vep": [
+    149.9,
+    "Vepřová panenská svíčková",
     null,
-    "16. 12.",
+    "24. 12.",
     null,
-    250,
-    "24,90 Kč / 250 g"
+    1000,
+    "149,90 Kč / 1 kg"
    ],
    "mlvep": [
     89.9,
@@ -257,280 +203,217 @@
     1000,
     "89,90 Kč / 1 kg"
    ],
-   "mouka": [
-    19.9,
-    "Mouka Babiččina volba",
-    null,
-    "16. 12.",
-    null,
-    2000,
-    "39,90 Kč / 2 kg"
-   ],
-   "mrk": [
-    14.9,
-    "Mrkev",
-    -40,
-    "24. 12.",
-    "17. 12.",
-    1000,
-    "14,90 Kč / 1 kg"
-   ],
-   "papr": [
-    69.9,
-    "Paprika červená",
-    -30,
-    "16. 12.",
-    null,
-    1000,
-    "69,90 Kč / 1 kg"
-   ],
-   "plec": [
-    59.9,
-    "Vepřová plec bez kosti",
+   "pstr": [
+    1990.0,
+    "Pstruh duhový kuchaný",
     null,
     "24. 12.",
-    null,
-    1000,
-    "59,90 Kč / 1 kg"
-   ],
-   "pomer": [
-    29.9,
-    "Pomeranče (Lidl Plus)",
-    -50,
-    "20. 12.",
-    "18. 12.",
-    1000,
-    "29,90 Kč / 1 kg"
-   ],
-   "ryze": [
-    62.4,
-    "Rýže loupaná dlouhozrnná Vitana (Lidl Plus)",
-    -28,
-    "20. 12.",
-    "17. 12.",
-    800,
-    "49,90 Kč / 800 g"
-   ],
-   "smsl": [
-    99.5,
-    "Smetana ke šlehání Olma 33 %",
-    null,
-    "16. 12.",
-    null,
-    200,
-    "19,90 Kč / 200 g"
-   ],
-   "sunka": [
-    259.0,
-    "Šunka Zvonařka nejvyšší jakosti LE&CO",
-    null,
-    "16. 12.",
     null,
     100,
-    "25,90 Kč / 100 g"
+    "19,90 Kč / 100 g"
    ],
-   "vejce": [
-    37.4,
-    "Vejce z podestýlky M, 20 ks",
-    null,
-    "20. 12.",
-    "17. 12.",
-    1200,
-    "44,90 Kč / 20 ks"
-   ],
-   "vep": [
-    149.9,
-    "Vepřová panenská svíčková",
+   "mouka": [
+    19.9,
+    "Mouka Babiččina volba hladká",
     null,
     "24. 12.",
-    "17. 12.",
-    1000,
-    "149,90 Kč / 1 kg"
-   ]
-  },
-  "penny": {
-   "banan": [
-    19.9,
-    "Banány",
-    -50,
-    "20. 12.",
     null,
     1000,
     "19,90 Kč / 1 kg"
    ],
-   "bor": [
-    319.6,
-    "Borůvky",
+   "banan": [
+    17.9,
+    "Banány (s Lidl Plus 14,90 Kč)",
+    -55,
+    "24. 12.",
     null,
-    "20. 12.",
-    "18. 12.",
-    250,
-    "79,90 Kč / 250 g"
+    1000,
+    "17,90 Kč / 1 kg"
    ],
-   "cesn": [
-    149.5,
-    "Česnek český",
-    -40,
-    "20. 12.",
-    "18. 12.",
-    200,
-    "29,90 Kč / 200 g"
-   ],
-   "citr": [
-    29.9,
-    "Citrony",
+   "raj": [
+    69.8,
+    "Rajčata cherry datlová",
     -50,
-    "20. 12.",
+    "24. 12.",
     null,
-    1000,
-    "29,90 Kč / 1 kg"
+    500,
+    "34,90 Kč / 0,5 kg"
    ],
-   "hermel": [
-    249.2,
-    "Sýr Hermelín Král sýrů",
-    -47,
-    "20. 12.",
-    "18. 12.",
-    120,
-    "29,90 Kč / 120 g"
-   ],
-   "krut": [
-    149.9,
-    "Krůtí prsa",
-    null,
-    "20. 12.",
-    "18. 12.",
-    1000,
-    "149,90 Kč / 1 kg"
-   ],
-   "kuk": [
-    85.0,
-    "Kukuřice sterilovaná Gold Bonduelle",
+   "avo": [
+    99.5,
+    "Avokádo Hass (19,90 Kč / ks)",
     -42,
-    "20. 12.",
-    "18. 12.",
-    340,
-    "28,90 Kč / 340 g"
-   ],
-   "kure": [
-    99.9,
-    "Kuřecí prsní řízky",
-    -44,
-    "20. 12.",
-    null,
-    1000,
-    "99,90 Kč / 1 kg"
-   ],
-   "makr": [
-    279.0,
-    "Makrela uzená",
-    null,
-    "20. 12.",
-    null,
-    100,
-    "27,90 Kč / 100 g"
-   ],
-   "maslo": [
-    139.6,
-    "Máslo Jihočeské Madeta",
-    -30,
-    "20. 12.",
-    null,
-    250,
-    "34,90 Kč / 250 g"
-   ],
-   "mleko": [
-    9.9,
-    "Mléko trvanlivé Jihočeské Madeta 1,5 %",
-    null,
-    "20. 12.",
-    "18. 12.",
-    1000,
-    "9,90 Kč / 1 l"
+    "31. 12.",
+    "27. 12.",
+    200,
+    "19,90 Kč / ks"
    ],
    "mrk": [
     14.9,
     "Mrkev",
     -40,
-    "20. 12.",
+    "24. 12.",
     null,
     1000,
     "14,90 Kč / 1 kg"
    ],
-   "okur": [
-    42.2,
-    "Okurka salátová hadovka (16,90 Kč / ks)",
-    -32,
-    "20. 12.",
+   "hermel": [
+    249.5,
+    "Sýr Hermelín Sedlčanský 2× 100 g (s Lidl Plus)",
+    -16,
+    "24. 12.",
     null,
-    400,
-    "16,90 Kč / ks"
-   ],
-   "plec": [
-    59.9,
-    "Vepřová plec bez kosti",
-    null,
-    "20. 12.",
+    200,
+    "49,90 Kč / 2× 100 g"
+   ]
+  },
+  "penny": {
+   "kure": [
+    99.9,
+    "Kuřecí prsní řízky",
+    -44,
+    "23. 12.",
     null,
     1000,
-    "59,90 Kč / 1 kg"
+    "99,90 Kč / 1 kg"
    ],
-   "raj": [
-    129.0,
-    "Rajčata cherry",
-    -18,
-    "20. 12.",
+   "los": [
+    299.0,
+    "Losos filety s kůží",
+    null,
+    "23. 12.",
     null,
     100,
-    "12,90 Kč / 100 g"
+    "29,90 Kč / 100 g"
    ],
-   "ryze": [
-    49.9,
-    "Rýže loupaná dlouhozrnná Vitana",
+   "vep": [
+    149.9,
+    "Panenka vepřová",
     null,
-    "20. 12.",
+    "23. 12.",
     null,
-    800,
-    "39,90 Kč / 800 g"
+    1000,
+    "149,90 Kč / 1 kg"
    ],
-   "salat": [
-    39.8,
-    "Salát ledový (19,90 Kč / ks)",
-    -42,
-    "20. 12.",
+   "krkov": [
+    162.2,
+    "Vepřová krkovice bez kosti Dobré maso, plátky",
+    -22,
+    "23. 12.",
+    null,
+    400,
+    "64,90 Kč / 0,4 kg"
+   ],
+   "slan": [
+    179.9,
+    "Anglická slanina Řezníkův talíř",
+    -25,
+    "23. 12.",
+    null,
+    1000,
+    "179,90 Kč / 1 kg"
+   ],
+   "part": [
+    99.5,
+    "Párky vídeňské Řezníkův talíř",
+    -23,
+    "23. 12.",
+    null,
+    200,
+    "19,90 Kč / 200 g"
+   ],
+   "klob": [
+    199.5,
+    "Dunajská klobása Řezníkův talíř",
+    -28,
+    "23. 12.",
+    null,
+    200,
+    "39,90 Kč / 200 g"
+   ],
+   "eidam": [
+    149.0,
+    "Sýr Eidam 30% Madeta, plátky",
+    null,
+    "23. 12.",
+    null,
+    100,
+    "14,90 Kč / 100 g"
+   ],
+   "mozz": [
+    191.2,
+    "Sýr Mozzarella Galbani",
+    null,
+    "23. 12.",
+    null,
+    125,
+    "23,90 Kč / 125 g"
+   ],
+   "hermel": [
+    273.8,
+    "Sýr Hermelín Sedlčanský",
+    null,
+    "23. 12.",
+    null,
+    80,
+    "21,90 Kč / 80 g"
+   ],
+   "rjog": [
+    106.4,
+    "Bílý jogurt řecký 0 % Milko",
+    -34,
+    "23. 12.",
+    null,
+    140,
+    "14,90 Kč / 140 g"
+   ],
+   "banan": [
+    17.9,
+    "Banány",
+    -55,
+    "23. 12.",
+    null,
+    1000,
+    "17,90 Kč / 1 kg"
+   ],
+   "cib": [
+    12.9,
+    "Cibule kuchyňská žlutá",
+    -48,
+    "23. 12.",
+    null,
+    1000,
+    "12,90 Kč / 1 kg"
+   ],
+   "citr": [
+    29.8,
+    "Citrony",
+    -62,
+    "23. 12.",
     null,
     500,
-    "19,90 Kč / ks"
+    "14,90 Kč / 0,5 kg"
    ],
-   "test": [
-    39.8,
-    "Těstoviny San Fabio (fusilli, špagety)",
-    -33,
-    "20. 12.",
-    null,
-    500,
-    "19,90 Kč / 500 g"
-   ],
-   "zeli": [
+   "bram": [
     9.9,
-    "Zelí hlávkové bílé",
-    -50,
-    "20. 12.",
+    "Brambory konzumní pozdní",
+    -60,
+    "23. 12.",
     null,
     1000,
     "9,90 Kč / 1 kg"
+   ],
+   "mrk": [
+    14.9,
+    "Mrkev",
+    -50,
+    "23. 12.",
+    null,
+    1000,
+    "14,90 Kč / 1 kg"
    ]
   },
   "billa": {
-   "hermel": [
-    314.5,
-    "Sýr Hermelín Sedlčanský",
-    -30,
-    "31. 12.",
-    null,
-    200,
-    "62,90 Kč / 200 g"
-   ],
    "kure": [
     89.9,
     "Kuřecí prsní řízky",
@@ -540,14 +423,32 @@
     1000,
     "89,90 Kč / 1 kg"
    ],
-   "kysok": [
-    53.7,
-    "Okurky Znojmia",
-    -53,
+   "plec": [
+    59.9,
+    "Vepřová plec bez kosti",
+    -59,
     "24. 12.",
     null,
-    520,
-    "27,90 Kč / 520 g"
+    1000,
+    "59,90 Kč / 1 kg"
+   ],
+   "krut": [
+    189.9,
+    "Krůtí prsa",
+    -29,
+    "24. 12.",
+    null,
+    1000,
+    "189,90 Kč / 1 kg"
+   ],
+   "vep": [
+    129.9,
+    "Panenka vepřová",
+    -50,
+    "24. 12.",
+    null,
+    1000,
+    "129,90 Kč / 1 kg"
    ],
    "los": [
     299.0,
@@ -558,14 +459,32 @@
     100,
     "29,90 Kč / 100 g"
    ],
-   "maslo": [
-    139.6,
-    "Máslo Jihočeské Madeta (Billa Bonus)",
-    -30,
-    "20. 12.",
-    "17. 12.",
-    250,
-    "34,90 Kč / 250 g"
+   "sunka": [
+    299.0,
+    "Šunka nejvyšší jakosti LE&CO",
+    -28,
+    "24. 12.",
+    null,
+    100,
+    "29,90 Kč / 100 g"
+   ],
+   "vejce": [
+    38.2,
+    "Vejce z podestýlky M Srdce Domova, 10 ks",
+    -34,
+    "24. 12.",
+    null,
+    600,
+    "22,90 Kč / 10 ks"
+   ],
+   "hermel": [
+    249.6,
+    "Sýr Hermelín Král sýrů 2× 120 g (pro členy klubu)",
+    -49,
+    "24. 12.",
+    null,
+    240,
+    "59,90 Kč / 2× 120 g"
    ],
    "mleko": [
     10.9,
@@ -576,14 +495,32 @@
     1000,
     "10,90 Kč / 1 l"
    ],
-   "plec": [
-    79.9,
-    "Vepřová plec bez kosti",
+   "smsl": [
+    99.5,
+    "Smetana ke šlehání 31 % Kunín (pro členy klubu)",
     -46,
     "24. 12.",
     null,
-    1000,
-    "79,90 Kč / 1 kg"
+    200,
+    "19,90 Kč / 200 g"
+   ],
+   "bjog": [
+    33.8,
+    "Bílý jogurt selský Hollandia",
+    -43,
+    "24. 12.",
+    null,
+    500,
+    "16,90 Kč / 500 g"
+   ],
+   "rjog": [
+    106.4,
+    "Bílý jogurt řecký 0 % Milko",
+    -34,
+    "24. 12.",
+    null,
+    140,
+    "14,90 Kč / 140 g"
    ],
    "pomer": [
     22.9,
@@ -594,79 +531,106 @@
     1000,
     "22,90 Kč / 1 kg"
    ],
-   "rjog": [
-    106.4,
-    "Bílý jogurt řecký 0 % Milko",
-    -34,
-    "24. 12.",
-    null,
-    140,
-    "14,90 Kč / 140 g"
-   ],
-   "ryze": [
-    49.9,
-    "Rýže jasmínová Lagris",
-    null,
-    "24. 12.",
-    null,
-    1200,
-    "59,90 Kč / 1200 g"
-   ],
-   "sunka": [
-    299.0,
-    "Šunka nejvyšší jakosti LE&CO",
-    -28,
-    "24. 12.",
-    null,
-    100,
-    "29,90 Kč / 100 g"
-   ],
-   "vep": [
-    129.9,
-    "Panenka vepřová",
-    -50,
+   "jabl": [
+    22.9,
+    "Jablka červená Česká Farma",
+    -30,
     "24. 12.",
     null,
     1000,
-    "129,90 Kč / 1 kg"
+    "22,90 Kč / 1 kg"
+   ],
+   "banan": [
+    21.9,
+    "Banány Billa Bonvia (pro členy klubu)",
+    -45,
+    "24. 12.",
+    null,
+    1000,
+    "21,90 Kč / 1 kg"
+   ],
+   "okur": [
+    49.7,
+    "Okurka salátová hadovka (19,90 Kč / ks)",
+    -20,
+    "24. 12.",
+    null,
+    400,
+    "19,90 Kč / ks"
+   ],
+   "kvet": [
+    56.1,
+    "Květák (44,90 Kč / ks)",
+    -25,
+    "24. 12.",
+    null,
+    800,
+    "44,90 Kč / ks"
+   ],
+   "olej": [
+    266.5,
+    "Olivový olej extra panenský Franz Josef Kaiser 0,75 l",
+    null,
+    "24. 12.",
+    null,
+    750,
+    "199,90 Kč / 0,75 l"
+   ],
+   "kuk": [
+    87.9,
+    "Kukuřice sterilovaná Gold Bonduelle",
+    null,
+    "24. 12.",
+    null,
+    340,
+    "29,90 Kč / 340 g"
+   ],
+   "kysok": [
+    53.7,
+    "Okurky Znojmia (cena při koupi 2 ks)",
+    -53,
+    "24. 12.",
+    null,
+    520,
+    "27,90 Kč / 520 g"
    ]
   },
   "albert": {
-   "banan": [
-    24.9,
-    "Banány",
-    -44,
-    "20. 12.",
+   "kure": [
+    89.9,
+    "Kuřecí prsní řízky",
+    -60,
+    "24. 12.",
     null,
     1000,
-    "24,90 Kč / 1 kg"
+    "89,90 Kč / 1 kg"
    ],
-   "cukr": [
-    17.9,
-    "Cukr moučka Cukrovar Vrbátky",
-    -28,
-    "20. 12.",
+   "los": [
+    269.0,
+    "Losos filety",
+    -49,
+    "24. 12.",
+    null,
+    100,
+    "26,90 Kč / 100 g"
+   ],
+   "vep": [
+    139.9,
+    "Vepřová panenská svíčková",
+    -49,
+    "24. 12.",
     null,
     1000,
-    "17,90 Kč / 1 kg"
+    "139,90 Kč / 1 kg"
    ],
-   "eidam": [
-    219.0,
-    "Sýr Eidam 30 % Agricol",
-    -37,
-    "20. 12.",
+   "slan": [
+    199.0,
+    "Anglická slanina",
+    -20,
+    "24. 12.",
     null,
     100,
-    "21,90 Kč / 100 g"
-   ],
-   "hermel": [
-    299.0,
-    "Sýr Hermelín Sedlčanský",
-    -37,
-    "20. 12.",
-    null,
-    100,
-    "29,90 Kč / 100 g"
+    "19,90 Kč / 100 g"
    ],
    "krev": [
     530.0,
@@ -677,86 +641,104 @@
     300,
     "159,00 Kč / 300 g"
    ],
-   "krkov": [
-    74.9,
-    "Vepřová krkovice bez kosti",
-    -62,
-    "20. 12.",
+   "maslo": [
+    99.6,
+    "Máslo",
+    -37,
+    "24. 12.",
+    null,
+    250,
+    "24,90 Kč / 250 g"
+   ],
+   "bjog": [
+    64.5,
+    "Bílý jogurt selský Hollandia (v aplikaci 9,90 Kč)",
+    -41,
+    "24. 12.",
+    null,
+    200,
+    "12,90 Kč / 200 g"
+   ],
+   "mleko": [
+    11.9,
+    "Mléko trvanlivé Albert 1,5 %",
+    -45,
+    "24. 12.",
     null,
     1000,
-    "74,90 Kč / 1 kg"
-   ],
-   "krut": [
-    199.0,
-    "Krůtí prsní řízky",
-    -28,
-    "20. 12.",
-    null,
-    1000,
-    "199,00 Kč / 1 kg"
-   ],
-   "kuk": [
-    102.6,
-    "Kukuřice sterilovaná Gold Bonduelle",
-    -36,
-    "20. 12.",
-    null,
-    340,
-    "34,90 Kč / 340 g"
-   ],
-   "papr": [
-    79.9,
-    "Paprika červená (hypermarket)",
-    -20,
-    "20. 12.",
-    null,
-    1000,
-    "79,90 Kč / 1 kg"
-   ],
-   "rjog": [
-    106.4,
-    "Bílý jogurt řecký 0 % Milko",
-    -34,
-    "20. 12.",
-    null,
-    140,
-    "14,90 Kč / 140 g"
-   ],
-   "ryze": [
-    49.9,
-    "Rýže parboiled Lagris (hypermarket)",
-    -42,
-    "20. 12.",
-    null,
-    800,
-    "39,90 Kč / 800 g"
+    "11,90 Kč / 1 l"
    ],
    "smsl": [
     124.5,
-    "Smetana ke šlehání Mlékárna Kunín 31 %",
+    "Smetana ke šlehání 31 % Kunín (v aplikaci 19,90 Kč)",
     -37,
-    "20. 12.",
+    "24. 12.",
     null,
     200,
     "24,90 Kč / 200 g"
    ],
-   "test": [
-    59.8,
-    "Těstoviny Panzani (vybrané druhy)",
-    -40,
-    "20. 12.",
+   "cott": [
+    170.8,
+    "Sýr Cottage Meggle",
+    null,
+    "24. 12.",
+    null,
+    380,
+    "64,90 Kč / 380 g"
+   ],
+   "hermel": [
+    299.5,
+    "Sýr Hermelín Sedlčanský 2× 100 g",
+    -33,
+    "24. 12.",
+    null,
+    200,
+    "59,90 Kč / 2× 100 g"
+   ],
+   "banan": [
+    24.9,
+    "Banány (v aplikaci 17,90 Kč)",
+    -44,
+    "24. 12.",
+    null,
+    1000,
+    "24,90 Kč / 1 kg"
+   ],
+   "papr": [
+    79.9,
+    "Paprika červená",
+    -20,
+    "24. 12.",
+    null,
+    1000,
+    "79,90 Kč / 1 kg"
+   ],
+   "mrk": [
+    13.9,
+    "Mrkev",
+    -44,
+    "24. 12.",
+    null,
+    1000,
+    "13,90 Kč / 1 kg"
+   ],
+   "toast": [
+    66.5,
+    "Toustový chléb Sandwich Soft Ölz",
+    -23,
+    "24. 12.",
+    null,
+    750,
+    "49,90 Kč / 750 g"
+   ],
+   "olej": [
+    279.8,
+    "Olivový olej extra panenský Franz Josef Kaiser 0,5 l",
+    -53,
+    "24. 12.",
     null,
     500,
-    "29,90 Kč / 500 g"
-   ],
-   "tun": [
-    234.7,
-    "Tuňák steak Exclusive Franz Josef Kaiser",
-    -55,
-    "20. 12.",
-    null,
-    170,
-    "39,90 Kč / 170 g"
+    "139,90 Kč / 0,5 l"
    ]
   }
  }
