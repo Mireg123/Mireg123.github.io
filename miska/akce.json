@@ -1,5 +1,5 @@
 {
- "upd": "28. 12. 2026",
+ "upd": "30. 12. 2026",
  "src": "kupi.cz",
  "st": {
   "kaufland": {
@@ -209,6 +209,33 @@
     null,
     680,
     "39,90 Kč / 680 g"
+   ],
+   "mlvep": [
+    119.8,
+    "Maso mleté vepřové K-Mistři od Fochu z Modletic",
+    null,
+    "5. 1.",
+    null,
+    500,
+    "59,90 Kč / 0,5 kg"
+   ],
+   "cesn": [
+    99.9,
+    "Česnek",
+    null,
+    "5. 1.",
+    null,
+    1000,
+    "99,90 Kč / 1 kg"
+   ],
+   "jabl": [
+    19.9,
+    "Jablka Idared",
+    null,
+    "5. 1.",
+    null,
+    1000,
+    "19,90 Kč / 1 kg"
    ]
   },
   "lidl": {
@@ -355,6 +382,24 @@
     null,
     500,
     "39,90 Kč / 0,5 kg"
+   ],
+   "ryze": [
+    34.9,
+    "Rýže jasmínová Golden Sun",
+    -28,
+    "31. 12.",
+    null,
+    1000,
+    "34,90 Kč / 1000 g"
+   ],
+   "cocz": [
+    39.8,
+    "Čočka velkozrnná Arax",
+    null,
+    "31. 12.",
+    null,
+    500,
+    "19,90 Kč / 500 g"
    ]
   },
   "penny": {
@@ -717,6 +762,69 @@
     null,
     600,
     "29,90 Kč / 10 ks"
+   ],
+   "kure": [
+    109.9,
+    "Kuřecí prsní řízky",
+    -38,
+    "5. 1.",
+    "2. 1.",
+    1000,
+    "109,90 Kč / 1 kg"
+   ],
+   "cib": [
+    12.9,
+    "Cibule kuchyňská žlutá",
+    -48,
+    "5. 1.",
+    "2. 1.",
+    1000,
+    "12,90 Kč / 1 kg"
+   ],
+   "brok": [
+    69.8,
+    "Brokolice",
+    null,
+    "5. 1.",
+    "2. 1.",
+    500,
+    "34,90 Kč / 500 g"
+   ],
+   "jabl": [
+    19.9,
+    "Jablka Golden Delicious",
+    -50,
+    "5. 1.",
+    "2. 1.",
+    1000,
+    "19,90 Kč / 1 kg"
+   ],
+   "eidam": [
+    129.0,
+    "Sýr Eidam 30% Karlova Koruna",
+    -35,
+    "31. 12.",
+    null,
+    100,
+    "12,90 Kč / 100 g"
+   ],
+   "cott": [
+    99.5,
+    "Sýr Cottage Melina",
+    -26,
+    "5. 1.",
+    "2. 1.",
+    200,
+    "19,90 Kč / 200 g"
+   ],
+   "cerv": [
+    29.8,
+    "Červená řepa předvařená",
+    -40,
+    "5. 1.",
+    "2. 1.",
+    500,
+    "14,90 Kč / 0,5 kg"
    ]
   },
   "billa": {
@@ -1396,6 +1504,24 @@
     null,
     100,
     "59,90 Kč / 100 g"
+   ],
+   "kysz": [
+    29.8,
+    "Zelí bílé kysané Albert",
+    -21,
+    "3. 1.",
+    null,
+    500,
+    "14,90 Kč / 500 g"
+   ],
+   "ananas": [
+    61.8,
+    "Kompot ananas Giana",
+    -41,
+    "3. 1.",
+    null,
+    565,
+    "34,90 Kč / 565 g"
    ]
   }
  }
